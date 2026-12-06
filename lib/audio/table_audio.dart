@@ -1,0 +1,469 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../engine/match.dart';
+import '../engine/run_match.dart';
+
+enum TableSfx {
+  pour,
+  settle,
+  hold,
+  bank,
+  farkle,
+  sixDie,
+  hotDice,
+  handoff,
+  win,
+  cardPlay,
+  chipPlace,
+  chipLift,
+  runLock,
+  deadTrade,
+}
+
+enum TableHeat { slog, mid, heater, late }
+
+/// Shared by the dice pit. The session writes these when settings change.
+class TableMotion {
+  static double speed = 1;
+  static bool reduce = false;
+}
+
+/// Living-room bed + table stings. Needle mute / Help hush stay.
+///
+/// Original assets from `tool/gen_table_audio.py` (no borrowed samples):
+/// - `audio/music/{after_midnight,sunday_gin,kitchen_radio,low_light}.wav` loop
+/// - `pour_1..4` cup onto wood/felt · `settle_1..4` last clicks
+/// - `hold_1..4` tap a die · `bank_1..4` quiet→late race · `hot_1..4` hotter
+/// - `farkle_1..4` consecutive Farkles, heavier · `six_die_1..2` rare sting
+/// - `hand_1..3` Hand to · `win_1..3` pad closed
+/// - `card_1..4` discard · `chip_1..4` sit · `lift_1..3` one-eye
+/// - `lock_1..3` a run locks · `dead_1..3` dead-card trade
+///
+/// Tests and missing plugins stay quiet.
+class TableAudio {
+  TableAudio._();
+
+  static final TableAudio instance = TableAudio._();
+
+  AudioPlayer? _bed;
+  AudioPlayer? _sting;
+  AudioPlayer? _felt;
+  final Random _rng = Random();
+
+  /// Widget tests read this; play stays silent.
+  final List<TableSfx> debugCues = [];
+
+  @visibleForTesting
+  String debugAsset(
+    TableSfx kind, {
+    TableHeat heat = TableHeat.mid,
+    int weight = 0,
+  }) => _pick(kind, heat: heat, weight: weight);
+
+  bool muted = false;
+  bool hushed = false;
+  bool sfxMuted = false;
+  bool voiceMuted = false;
+
+  /// Master level for the bed and the stings. 1 is the room default.
+  double gain = 1;
+  bool _ready = false;
+  bool _disabled = false;
+  int _line = 0;
+  TableHeat _heat = TableHeat.mid;
+
+  static const _pours = [
+    'audio/sfx/pour_1.wav',
+    'audio/sfx/pour_2.wav',
+    'audio/sfx/pour_3.wav',
+    'audio/sfx/pour_4.wav',
+  ];
+  static const _settles = [
+    'audio/sfx/settle_1.wav',
+    'audio/sfx/settle_2.wav',
+    'audio/sfx/settle_3.wav',
+    'audio/sfx/settle_4.wav',
+  ];
+  static const _holds = [
+    'audio/sfx/hold_1.wav',
+    'audio/sfx/hold_2.wav',
+    'audio/sfx/hold_3.wav',
+    'audio/sfx/hold_4.wav',
+  ];
+  static const _banks = [
+    'audio/sfx/bank_1.wav',
+    'audio/sfx/bank_2.wav',
+    'audio/sfx/bank_3.wav',
+    'audio/sfx/bank_4.wav',
+  ];
+  static const _farkles = [
+    'audio/sfx/farkle_1.wav',
+    'audio/sfx/farkle_2.wav',
+    'audio/sfx/farkle_3.wav',
+    'audio/sfx/farkle_4.wav',
+  ];
+  static const _hot = [
+    'audio/sfx/hot_1.wav',
+    'audio/sfx/hot_2.wav',
+    'audio/sfx/hot_3.wav',
+    'audio/sfx/hot_4.wav',
+  ];
+  static const _hands = [
+    'audio/sfx/hand_1.wav',
+    'audio/sfx/hand_2.wav',
+    'audio/sfx/hand_3.wav',
+  ];
+  static const _wins = [
+    'audio/sfx/win_1.wav',
+    'audio/sfx/win_2.wav',
+    'audio/sfx/win_3.wav',
+  ];
+  static const _six = ['audio/sfx/six_die_1.wav', 'audio/sfx/six_die_2.wav'];
+  static const _cards = [
+    'audio/sfx/card_1.wav',
+    'audio/sfx/card_2.wav',
+    'audio/sfx/card_3.wav',
+    'audio/sfx/card_4.wav',
+  ];
+  static const _chips = [
+    'audio/sfx/chip_1.wav',
+    'audio/sfx/chip_2.wav',
+    'audio/sfx/chip_3.wav',
+    'audio/sfx/chip_4.wav',
+  ];
+  static const _lifts = [
+    'audio/sfx/lift_1.wav',
+    'audio/sfx/lift_2.wav',
+    'audio/sfx/lift_3.wav',
+  ];
+  static const _locks = [
+    'audio/sfx/lock_1.wav',
+    'audio/sfx/lock_2.wav',
+    'audio/sfx/lock_3.wav',
+  ];
+  static const _deads = [
+    'audio/sfx/dead_1.wav',
+    'audio/sfx/dead_2.wav',
+    'audio/sfx/dead_3.wav',
+  ];
+  static const _beds = [
+    'audio/music/after_midnight.wav',
+    'audio/music/sunday_gin.wav',
+    'audio/music/kitchen_radio.wav',
+    'audio/music/low_light.wav',
+  ];
+
+  bool get _inWidgetTest {
+    try {
+      final binding = WidgetsBinding.instance;
+      return binding.runtimeType.toString().contains(
+        'TestWidgetsFlutterBinding',
+      );
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<void> warm() async {
+    if (_ready || _disabled || _inWidgetTest) return;
+    try {
+      final bed = AudioPlayer(playerId: 'lamp-bed');
+      final sting = AudioPlayer(playerId: 'lamp-sting');
+      final felt = AudioPlayer(playerId: 'lamp-felt');
+      await bed.setReleaseMode(ReleaseMode.loop);
+      await bed.setPlayerMode(PlayerMode.mediaPlayer);
+      await bed.setAudioContext(_context);
+      await sting.setReleaseMode(ReleaseMode.release);
+      await sting.setPlayerMode(PlayerMode.lowLatency);
+      await sting.setAudioContext(_context);
+      await felt.setReleaseMode(ReleaseMode.release);
+      await felt.setPlayerMode(PlayerMode.lowLatency);
+      await felt.setAudioContext(_context);
+      _bed = bed;
+      _sting = sting;
+      _felt = felt;
+      _ready = true;
+    } on Object {
+      _disabled = true;
+      _ready = false;
+    }
+  }
+
+  AudioContext get _context => AudioContext(
+    android: const AudioContextAndroid(
+      usageType: AndroidUsageType.media,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.ambient,
+      options: const {AVAudioSessionOptions.mixWithOthers},
+    ),
+  );
+
+  Future<void> setNeedle({required bool off, int album = 0}) async {
+    muted = off;
+    if (off) {
+      await _stopBed();
+      return;
+    }
+    await startBed(album);
+  }
+
+  Future<void> setHeat(TableHeat heat) async {
+    _heat = heat;
+    final bed = _bed;
+    if (!_ready || bed == null || muted) return;
+    try {
+      await bed.setVolume(_bedVol());
+    } on Object {
+      // Quiet.
+    }
+  }
+
+  double _bedVol() {
+    var v = switch (_heat) {
+      TableHeat.slog => 0.13,
+      TableHeat.mid => 0.2,
+      TableHeat.heater => 0.27,
+      TableHeat.late => 0.34,
+    };
+    if (hushed) v *= 0.3;
+    return (v * gain).clamp(0.0, 1.0);
+  }
+
+  void setGain(double value) {
+    gain = value.clamp(0.0, 1.0);
+    final bed = _bed;
+    if (!_ready || bed == null || muted) return;
+    unawaited(bed.setVolume(_bedVol()));
+  }
+
+  Future<void> startBed(int album) async {
+    if (muted || !_shouldPlay) return;
+    await warm();
+    final bed = _bed;
+    if (!_ready || bed == null) return;
+    try {
+      final src = _beds[album % _beds.length];
+      await bed.setVolume(_bedVol());
+      await bed.play(AssetSource(src));
+    } on Object {
+      // Quiet if the codec or asset is missing.
+    }
+  }
+
+  Future<void> _stopBed() async {
+    try {
+      await _bed?.stop();
+    } on Object {
+      // Quiet.
+    }
+  }
+
+  static bool _isSoftFelt(TableSfx kind) =>
+      kind == TableSfx.hold ||
+      kind == TableSfx.cardPlay ||
+      kind == TableSfx.chipPlace ||
+      kind == TableSfx.chipLift ||
+      kind == TableSfx.deadTrade;
+
+  Future<void> cue(
+    TableSfx kind, {
+    TableHeat heat = TableHeat.mid,
+    int weight = 0,
+  }) async {
+    debugCues.add(kind);
+    if (muted || sfxMuted || !_shouldPlay || _inWidgetTest) return;
+    if (hushed && _isSoftFelt(kind)) return;
+    _heat = heat;
+    await warm();
+    final sting = _sting;
+    if (!_ready || sting == null) return;
+    await _playOn(sting, kind, heat: heat, weight: weight, stopFirst: true);
+  }
+
+  /// Second felt hit so a card slap and a chip sit can overlap.
+  Future<void> layer(TableSfx kind, {TableHeat heat = TableHeat.mid}) async {
+    debugCues.add(kind);
+    if (muted || sfxMuted || !_shouldPlay || _inWidgetTest) return;
+    if (hushed && _isSoftFelt(kind)) return;
+    _heat = heat;
+    await warm();
+    final felt = _felt;
+    if (!_ready || felt == null) return;
+    await _playOn(felt, kind, heat: heat, weight: 0, stopFirst: false);
+  }
+
+  Future<void> _playOn(
+    AudioPlayer player,
+    TableSfx kind, {
+    required TableHeat heat,
+    required int weight,
+    required bool stopFirst,
+  }) async {
+    final path = _pick(kind, heat: heat, weight: weight);
+    final volume = _volumeFor(kind, heat);
+    try {
+      if (stopFirst) await player.stop();
+      await player.setVolume(volume);
+      await player.setPlaybackRate(_rateFor(kind, heat));
+      await player.play(AssetSource(path));
+    } on Object {
+      // Tests and missing codecs stay silent.
+    }
+  }
+
+  String _pick(TableSfx kind, {required TableHeat heat, required int weight}) {
+    if (kind == TableSfx.farkle) {
+      final i = (weight <= 0 ? 1 : weight).clamp(1, _farkles.length) - 1;
+      return _farkles[i];
+    }
+    if (kind == TableSfx.bank) {
+      return _banks[_heatIndex(heat, _banks.length)];
+    }
+    if (kind == TableSfx.hotDice) {
+      return _hot[_heatIndex(heat, _hot.length)];
+    }
+    final bank = switch (kind) {
+      TableSfx.pour => _pours,
+      TableSfx.settle => _settles,
+      TableSfx.hold => _holds,
+      TableSfx.bank => _banks,
+      TableSfx.farkle => _farkles,
+      TableSfx.sixDie => _six,
+      TableSfx.hotDice => _hot,
+      TableSfx.handoff => _hands,
+      TableSfx.win => _wins,
+      TableSfx.cardPlay => _cards,
+      TableSfx.chipPlace => _chips,
+      TableSfx.chipLift => _lifts,
+      TableSfx.runLock => _locks,
+      TableSfx.deadTrade => _deads,
+    };
+    _line++;
+    return bank[(_line + _rng.nextInt(bank.length)) % bank.length];
+  }
+
+  int _heatIndex(TableHeat heat, int n) {
+    final i = switch (heat) {
+      TableHeat.slog => 0,
+      TableHeat.mid => 1,
+      TableHeat.heater => n - 2,
+      TableHeat.late => n - 1,
+    };
+    return i.clamp(0, n - 1);
+  }
+
+  double _volumeFor(TableSfx kind, TableHeat heat) {
+    var v = switch (kind) {
+      TableSfx.pour => 0.55,
+      TableSfx.settle => 0.42,
+      TableSfx.hold => 0.28,
+      TableSfx.bank => 0.58,
+      TableSfx.farkle => 0.62,
+      TableSfx.sixDie => 0.88,
+      TableSfx.hotDice => 0.78,
+      TableSfx.handoff => 0.48,
+      TableSfx.win => 0.78,
+      TableSfx.cardPlay => 0.38,
+      TableSfx.chipPlace => 0.5,
+      TableSfx.chipLift => 0.42,
+      TableSfx.runLock => 0.64,
+      TableSfx.deadTrade => 0.36,
+    };
+    v *= switch (heat) {
+      TableHeat.slog => 0.78,
+      TableHeat.mid => 1,
+      TableHeat.heater => 1.08,
+      TableHeat.late => 1.16,
+    };
+    if (hushed) v *= 0.55;
+    return (v * gain).clamp(0.0, 1.0);
+  }
+
+  double _rateFor(TableSfx kind, TableHeat heat) {
+    // Dice-on-table stays at concert pitch. Pitch-shifting made the old pack MIDI.
+    if (kind == TableSfx.pour ||
+        kind == TableSfx.settle ||
+        kind == TableSfx.hold ||
+        kind == TableSfx.farkle ||
+        kind == TableSfx.sixDie ||
+        kind == TableSfx.cardPlay ||
+        kind == TableSfx.chipPlace ||
+        kind == TableSfx.chipLift ||
+        kind == TableSfx.deadTrade ||
+        kind == TableSfx.runLock) {
+      return 1;
+    }
+    return switch (heat) {
+      TableHeat.slog => 1,
+      TableHeat.mid => 1,
+      TableHeat.heater => 1.02,
+      TableHeat.late => 1.04,
+    };
+  }
+
+  bool get _shouldPlay {
+    if (_disabled) return false;
+    try {
+      if (_inWidgetTest) return false;
+      if (kIsWeb) return true;
+      return WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused;
+    } on Object {
+      return false;
+    }
+  }
+
+  static TableHeat heatFromProgress(int lead, int playTo, {bool late = false}) {
+    if (late) return TableHeat.late;
+    final line = playTo <= 0 ? 10000 : playTo;
+    final r = lead / line;
+    if (r >= 0.82) return TableHeat.late;
+    if (r >= 0.52) return TableHeat.heater;
+    if (r >= 0.22) return TableHeat.mid;
+    return TableHeat.slog;
+  }
+
+  static TableHeat heatOfRun(RunMatch? match) {
+    if (match == null) return TableHeat.mid;
+    var lead = 0;
+    for (final p in match.players) {
+      final n = match.runsForTeam(p.teamId);
+      if (n > lead) lead = n;
+    }
+    return heatFromProgress(
+      lead,
+      match.rules.runsToWin,
+      late: match.isOver || lead + 1 >= match.rules.runsToWin,
+    );
+  }
+
+  static TableHeat heatOf(FarkleMatch? match) {
+    if (match == null) return TableHeat.mid;
+    var lead = 0;
+    for (final p in match.players) {
+      if (p.score > lead) lead = p.score;
+    }
+    return heatFromProgress(
+      lead,
+      match.rules.playTo,
+      late: match.inFinalRound || match.isOver,
+    );
+  }
+
+  Future<void> dispose() async {
+    await _stopBed();
+    try {
+      await _sting?.dispose();
+      await _felt?.dispose();
+      await _bed?.dispose();
+    } on Object {
+      // Quiet.
+    }
+  }
+}

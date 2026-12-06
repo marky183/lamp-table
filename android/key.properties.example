@@ -1,0 +1,15 @@
+# Copy to android/key.properties (gitignored) and point at YOUR upload keystore.
+# storeFile may be absolute. Never commit key.properties or *.jks.
+# If this file is absent, Gradle reads LAMP_KEYSTORE_PATH, LAMP_KEYSTORE_PASSWORD,
+# LAMP_KEY_ALIAS, and LAMP_KEY_PASSWORD. See docs/SIGNING.md.
+#
+#   cd android
+#   keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 \
+#     -validity 10000 -alias upload
+#   cp key.properties.example key.properties
+#   # then fill the four values below
+
+storePassword=replace-me
+keyPassword=replace-me
+keyAlias=upload
+storeFile=upload-keystore.jks

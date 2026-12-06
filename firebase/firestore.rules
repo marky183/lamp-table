@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsSeat(data, seatId) {
+      return signedIn() && data.seatOwners[seatId] == request.auth.uid;
+    }
+
+    match /matches/{matchId} {
+      allow read: if signedIn() && (
+        ownsSeat(resource.data, 'p0') ||
+        ownsSeat(resource.data, 'p1') ||
+        resource.data.seatOwners.p1 == ''
+      );
+
+      allow create: if signedIn()
+        && request.resource.data.gameId is string
+        && request.resource.data.kind == 'onlineAsync'
+        && request.resource.data.revision == 0
+        && request.resource.data.seatOwners.p0 == request.auth.uid;
+
+      allow update: if signedIn()
+        && request.resource.data.revision == resource.data.revision + 1
+        && request.resource.data.lastAuthorSeatId is string
+        && request.resource.data.seatOwners[request.resource.data.lastAuthorSeatId]
+             == request.auth.uid;
+
+      allow delete: if signedIn()
+        && resource.data.hostDeviceId == request.auth.uid;
+    }
+  }
+}
