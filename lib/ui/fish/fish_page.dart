@@ -68,25 +68,46 @@ class _FishPageState extends State<FishPage> {
     _schedule(match);
   }
 
-  int _beatCount(FishMatch match) {
-    final book = match.lastNote.toLowerCase().contains('book');
-    return book ? 3 : 2;
+  /// True only when this ask actually laid a book. A leftover "book" in an
+  /// earlier note, or a seat named with that word, does not count.
+  bool _laidBook(FishMatch match) {
+    final ask = match.lastAsk;
+    if (ask == null) return false;
+    if (match.lastNote.toLowerCase().contains('laid a book')) return true;
+    if (ask.from < 0 || ask.from >= match.seats.length) return false;
+    return match.seats[ask.from].books.contains(ask.rank);
+  }
+
+  int _beatCount(FishMatch match) => _laidBook(match) ? 3 : 2;
+
+  void _endBeats() {
+    _timer?.cancel();
+    if (_beat < 0) return;
+    setState(() => _beat = -1);
   }
 
   void _schedule(FishMatch match) {
     _timer?.cancel();
-    if (_beat < 0 || _beat >= _beatCount(match)) return;
+    if (_beat < 0) return;
+    final last = _beatCount(match) - 1;
+    if (_beat > last) {
+      _endBeats();
+      return;
+    }
     final ms = _quick ? 450 : 1300;
     _timer = Timer(Duration(milliseconds: ms), () {
       if (!mounted) return;
       final live = widget.session.fish;
       if (live == null) return;
-      setState(() => _beat += 1);
-      if (_beat < _beatCount(live)) {
-        _speak(live, _beat);
-        TableAudio.instance.cue(_beat == 1 ? TableSfx.cardPlay : TableSfx.win);
-        _schedule(live);
+      final next = _beat + 1;
+      if (next >= _beatCount(live)) {
+        setState(() => _beat = -1);
+        return;
       }
+      setState(() => _beat = next);
+      _speak(live, _beat);
+      TableAudio.instance.cue(_beat == 1 ? TableSfx.cardPlay : TableSfx.win);
+      _schedule(live);
     });
   }
 
@@ -104,8 +125,9 @@ class _FishPageState extends State<FishPage> {
     final line = switch (beat) {
       0 => '$from asks $to: Do you have any ${animal.many}?',
       1 => ask.hit ? '$to gives ${rankWord(ask.rank, 2)}.' : 'Go fish!',
-      _ => 'A book of ${animal.many}!',
+      _ => _laidBook(match) ? 'A book of ${_bookMany(match)}!' : '',
     };
+    if (line.isEmpty) return;
     FishVoice.say(line);
   }
 
@@ -233,10 +255,11 @@ class _FishPageState extends State<FishPage> {
                 ),
               ),
             ),
-          if (_beat >= 0 && match.lastAsk != null)
+          if (_beat >= 0 && match.lastAsk != null && _beat < _beatCount(match))
             _BeatCard(
               match: match,
               beat: _beat,
+              laidBook: _laidBook(match),
               onSkip: _skip,
               quick: _quick,
               onPace: () => setState(() => _quick = !_quick),
@@ -513,10 +536,25 @@ class _Pond extends StatelessWidget {
   }
 }
 
+String _bookMany(FishMatch match) {
+  const marker = 'laid a book of ';
+  final note = match.lastNote;
+  final i = note.toLowerCase().indexOf(marker);
+  if (i >= 0) {
+    var name = note.substring(i + marker.length).trim();
+    if (name.endsWith('.')) name = name.substring(0, name.length - 1);
+    if (name.isNotEmpty) return name;
+  }
+  final ask = match.lastAsk;
+  if (ask != null) return fishAnimal(ask.rank).many;
+  return 'cards';
+}
+
 class _BeatCard extends StatelessWidget {
   const _BeatCard({
     required this.match,
     required this.beat,
+    required this.laidBook,
     required this.onSkip,
     required this.quick,
     required this.onPace,
@@ -524,6 +562,7 @@ class _BeatCard extends StatelessWidget {
 
   final FishMatch match;
   final int beat;
+  final bool laidBook;
   final VoidCallback onSkip;
   final bool quick;
   final VoidCallback onPace;
@@ -537,7 +576,7 @@ class _BeatCard extends StatelessWidget {
     final title = switch (beat) {
       0 => '$from asks $to',
       1 => ask.hit ? '$to gives ${rankWord(ask.rank, 2)}' : 'Go Fish!',
-      _ => 'A book of ${animal.many}!',
+      _ => laidBook ? 'A book of ${_bookMany(match)}!' : 'Go Fish!',
     };
     final line = beat == 0
         ? 'Do you have any ${animal.many}?'
@@ -545,7 +584,7 @@ class _BeatCard extends StatelessWidget {
         ? (ask.drawn != null && ask.drawn!.rank == ask.rank
               ? '$from drew a ${fishAnimal(ask.drawn!.rank).one}!'
               : '$from draws from the pond.')
-        : animal.many;
+        : (beat >= 2 && laidBook ? _bookMany(match) : animal.many);
     final showFace =
         beat == 0 ||
         beat >= 2 ||

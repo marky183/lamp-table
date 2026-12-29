@@ -42,19 +42,25 @@ class _ShakeListenerState extends State<ShakeListener> {
   Future<void> _listen() async {
     if (kIsWeb) return;
     try {
-      _sub = accelerometerEventStream().listen((event) {
-        if (!widget.enabled) return;
-        final mag = math.sqrt(
-          event.x * event.x + event.y * event.y + event.z * event.z,
-        );
-        final delta = (mag - _lastMag).abs();
-        _lastMag = mag;
-        if (delta < 11) return;
-        final now = DateTime.now();
-        if (now.difference(_last) < const Duration(milliseconds: 900)) return;
-        _last = now;
-        widget.onShake();
-      });
+      _sub = accelerometerEventStream().listen(
+        (event) {
+          if (!widget.enabled) return;
+          final mag = math.sqrt(
+            event.x * event.x + event.y * event.y + event.z * event.z,
+          );
+          final delta = (mag - _lastMag).abs();
+          _lastMag = mag;
+          if (delta < 11) return;
+          final now = DateTime.now();
+          if (now.difference(_last) < const Duration(milliseconds: 900)) {
+            return;
+          }
+          _last = now;
+          widget.onShake();
+        },
+        onError: (_) {},
+        cancelOnError: false,
+      );
     } catch (_) {
       // Sensors are optional. Roll still works.
     }

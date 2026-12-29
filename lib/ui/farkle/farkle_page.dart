@@ -11,6 +11,7 @@ import '../widgets/plaques.dart';
 import '../widgets/shake_listener.dart';
 import '../settings/table_settings.dart';
 import '../widgets/table_stage.dart';
+import 'kept_dice.dart';
 import 'score_pad.dart';
 import 'table_talk_pad.dart';
 
@@ -66,6 +67,13 @@ class FarklePage extends StatelessWidget {
       child: Column(
         children: [
           _RaceAndStands(session: session, match: match, phone: phone),
+          KeptDiceRow(
+            match: match,
+            canReturn: canAct && match.phase == TurnPhase.selecting,
+            onReturn: session.toggleDie,
+            compact: phone,
+            dense: match.players.length >= 5,
+          ),
           Expanded(
             child: DicePourTable(
               dice: match.dice.any((d) => d.face != null)
@@ -76,6 +84,7 @@ class FarklePage extends StatelessWidget {
               enabled: canAct && match.phase == TurnPhase.selecting,
               hintIds: match.scoringLiveIds,
               badIds: match.problemHoldIds,
+              asideIds: keptDieIds(match),
               onTapDie: session.toggleDie,
               cupSize: landscape ? 104 : (phone ? 78 : 92),
               tray: const WalnutTrayRing(child: SizedBox.expand()),

@@ -64,7 +64,12 @@ class AnimalCard extends StatelessWidget {
                 ),
               )
             : Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+                padding: EdgeInsets.fromLTRB(
+                  width < 24 ? 1 : 4,
+                  width < 24 ? 1 : 4,
+                  width < 24 ? 1 : 4,
+                  width < 24 ? 1 : 4,
+                ),
                 child: Column(
                   children: [
                     Expanded(
@@ -76,15 +81,16 @@ class AnimalCard extends StatelessWidget {
                         child: const SizedBox.expand(),
                       ),
                     ),
-                    Text(
-                      animal.one,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: NightPalette.inkOnCream(
-                        size: width < 60 ? 9 : 13,
-                        weight: FontWeight.w700,
+                    if (width >= 24)
+                      Text(
+                        animal.one,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: NightPalette.inkOnCream(
+                          size: width < 60 ? 9 : 13,
+                          weight: FontWeight.w700,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

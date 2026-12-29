@@ -75,6 +75,7 @@ class DicePourTable extends StatelessWidget {
     this.enabled = true,
     this.hintIds = const {},
     this.badIds = const {},
+    this.asideIds = const {},
     this.cupSize = 78,
     this.cupAsset = 'assets/props/dice_cup.png',
   });
@@ -87,6 +88,9 @@ class DicePourTable extends StatelessWidget {
   final bool enabled;
   final Set<int> hintIds;
   final Set<int> badIds;
+
+  /// Dice sitting in the kept row. They leave the pit so the felt stays open.
+  final Set<int> asideIds;
   final double cupSize;
   final String cupAsset;
 
@@ -109,6 +113,7 @@ class DicePourTable extends StatelessWidget {
             enabled: enabled,
             hintIds: hintIds,
             badIds: badIds,
+            asideIds: asideIds,
             onTapDie: onTapDie,
             pourFromCup: true,
             cupReserve: cupSize + 8,
@@ -219,6 +224,7 @@ class PhysicsDicePit extends StatefulWidget {
     this.circular = true,
     this.hintIds = const {},
     this.badIds = const {},
+    this.asideIds = const {},
     this.pourFromCup = false,
     this.cupReserve = 0,
     this.cupSize = 78,
@@ -233,6 +239,7 @@ class PhysicsDicePit extends StatefulWidget {
   final bool circular;
   final Set<int> hintIds;
   final Set<int> badIds;
+  final Set<int> asideIds;
   final bool pourFromCup;
   final double cupReserve;
   final double cupSize;
@@ -272,6 +279,7 @@ class _Body {
   int hops = 3;
   bool held = false;
   bool locked = false;
+  bool aside = false;
   bool settled = true;
   bool released = true;
   bool aligning = false;
@@ -389,7 +397,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     _Body? best;
     var bestD = _diePx * 1.15;
     for (final b in _bodies) {
-      if (b.locked || !_visible(b)) continue;
+      if (b.locked || b.aside || !_visible(b)) continue;
       final d = (Offset(b.p.dx, b.p.dy - b.z * 0.66) - local).distance;
       if (d <= bestD) {
         bestD = d;
@@ -420,7 +428,18 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
       b.face = d.face ?? 1;
       b.held = d.selected || d.locked;
       b.locked = d.locked;
-      if (!widget.inFlight && b.settled) {
+      final wasAside = b.aside;
+      b.aside = widget.asideIds.contains(d.id);
+      if (wasAside && !b.aside) {
+        _seatInTray(b);
+        b.settled = true;
+        b.released = true;
+        b.v = Offset.zero;
+        b.z = 0;
+        b.vz = 0;
+        _restPose(b);
+      }
+      if (!widget.inFlight && b.settled && !b.aside) {
         b.showFace = b.face;
         _restPose(b);
       }
@@ -490,10 +509,10 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     }
     var delay = widget.pourFromCup ? _firstPour : 0.0;
     final mouth = _cupMouth();
-    final live = _bodies.where((b) => !b.locked).toList();
+    final live = _bodies.where((b) => !b.locked && !b.aside).toList();
     final late = live.isEmpty ? -1 : live[_rng.nextInt(live.length)].id;
     for (final b in _bodies) {
-      if (b.locked) continue;
+      if (b.locked || b.aside) continue;
       b.settled = false;
       b.aligning = false;
       b.bounces = 0;
@@ -538,7 +557,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     _scatter();
     final mouth = _cupMouth();
     for (final b in _bodies) {
-      if (b.locked) continue;
+      if (b.locked || b.aside) continue;
       b.pourFrom =
           mouth + Offset(_rng.nextDouble() * 8 - 3, _rng.nextDouble() * 8 - 3);
       b.pourGoal = b.p;
@@ -590,7 +609,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
 
   void _forceSettle() {
     for (final b in _bodies) {
-      if (b.locked) continue;
+      if (b.locked || b.aside) continue;
       b.released = true;
       b.settled = true;
       b.aligning = false;
@@ -608,6 +627,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     }
     _separate();
     for (final b in _bodies) {
+      if (b.aside) continue;
       _keepInPit(b);
     }
     if (mounted) setState(() {});
@@ -659,7 +679,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
 
   bool _anyMoving() {
     for (final b in _bodies) {
-      if (b.locked) continue;
+      if (b.locked || b.aside) continue;
       if (!b.released || !b.settled) return true;
     }
     return false;
@@ -673,7 +693,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     }
     final mouth = widget.pourFromCup ? _cupMouth() : Offset.zero;
     for (final b in _bodies) {
-      if (b.locked) continue;
+      if (b.locked || b.aside) continue;
       if (!b.released) {
         if (_tossAge >= b.releaseAt) {
           _release(b);
@@ -696,7 +716,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     final u = (_tossAge / 0.22).clamp(0.0, 1.0);
     final e = Curves.easeOutCubic.transform(u);
     for (final b in _bodies) {
-      if (b.locked || !b.reducedFade) continue;
+      if (b.locked || b.aside || !b.reducedFade) continue;
       b.p = Offset.lerp(b.pourFrom, b.pourGoal, e)!;
       _keepInPit(b);
       if (u >= 1) {
@@ -710,7 +730,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
 
   bool get _tableStill {
     for (final b in _bodies) {
-      if (b.locked) continue;
+      if (b.locked || b.aside) continue;
       if (!b.released || !b.settled || b.reducedFade) return false;
     }
     return true;
@@ -877,6 +897,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
         final a = _bodies[i];
         final b = _bodies[j];
         if (!a.released || !b.released) continue;
+        if (a.aside || b.aside) continue;
         if ((a.z - b.z).abs() > 26) continue;
         final dx = b.p.dx - a.p.dx;
         final dy = b.p.dy - a.p.dy;
@@ -913,6 +934,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
         final a = _bodies[i];
         final b = _bodies[j];
         if (!a.released || !b.released) continue;
+        if (a.aside || b.aside) continue;
         if (a.z > 20 && b.z > 20) continue;
         final dx = b.p.dx - a.p.dx;
         final dy = b.p.dy - a.p.dy;
@@ -946,6 +968,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
   }
 
   bool _visible(_Body b) {
+    if (b.aside) return false;
     if (b.locked || b.released) return true;
     return widget.pourFromCup && _tossAge >= b.releaseAt - 0.10;
   }
