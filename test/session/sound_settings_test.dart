@@ -31,6 +31,26 @@ void main() {
     expect(TableAudio.instance.sfxMuted, isFalse);
     expect(TableAudio.instance.muted, isFalse);
 
+    session.setMusic(false);
+    expect(session.musicOn, isFalse);
+    expect(session.sfxOn, isTrue);
+    expect(session.voiceOn, isTrue);
+    expect(TableAudio.instance.muted, isTrue);
+    expect(TableAudio.instance.sfxMuted, isFalse);
+    expect(TableAudio.instance.voiceMuted, isFalse);
+    session.setMusic(true);
+    session.setSfx(false);
+    expect(session.sfxOn, isFalse);
+    expect(session.musicOn, isTrue);
+    expect(TableAudio.instance.sfxMuted, isTrue);
+    expect(TableAudio.instance.muted, isFalse);
+    session.setSfx(true);
+    session.setVoice(false);
+    expect(session.voiceOn, isFalse);
+    expect(session.sfxOn, isTrue);
+    expect(TableAudio.instance.voiceMuted, isTrue);
+    session.setVoice(true);
+
     session.setSfx(false);
     session.setMusic(true);
     final again = TableSession(store);

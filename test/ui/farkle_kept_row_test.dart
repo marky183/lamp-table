@@ -212,6 +212,28 @@ void main() {
     expect(kept.bottom, lessThanOrEqualTo(bank.top - 2));
   });
 
+  testWidgets('eight-seat kept dice keep a 44 dp tap target', (tester) async {
+    view(tester, const Size(412, 915));
+    final session = await play(
+      rules: HouseRules.official.copyWith(
+        mode: PlayMode.passAndPlay,
+        humanCount: 8,
+      ),
+    );
+    await holdScoring(session.match!);
+    session.match = session.match;
+    await tester.pumpWidget(listen(session));
+    await tester.pump();
+    final die = tester.getRect(find.byKey(const Key('kept-die-0')));
+    expect(die.width, greaterThanOrEqualTo(44));
+    expect(die.height, greaterThanOrEqualTo(44));
+    final speaker = tester.getRect(find.byKey(const Key('sound-toggle')));
+    final leave = tester.getRect(find.byKey(const Key('leave-table')));
+    final stand = tester.getRect(find.byKey(const Key('score-stand-p0')));
+    expect(speaker.overlaps(leave), isFalse);
+    expect(speaker.bottom, lessThanOrEqualTo(stand.top + 1));
+  });
+
   testWidgets('kept strip sits above BANK on tablet landscape', (tester) async {
     view(tester, const Size(1024, 768));
     final session = await play();

@@ -76,10 +76,13 @@ void main() {
     final audio = TableAudio.instance;
     audio.debugCues.clear();
     audio.muted = true;
+    audio.sfxMuted = false;
     audio.hushed = false;
     await audio.cue(TableSfx.runLock);
     await audio.cue(TableSfx.win);
     expect(audio.debugCues, [TableSfx.runLock, TableSfx.win]);
+    expect(TableAudio.voiceCount, 4);
+    audio.muted = false;
 
     audio.debugCues.clear();
     audio.muted = false;

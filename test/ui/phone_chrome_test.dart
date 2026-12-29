@@ -66,6 +66,8 @@ void main() {
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.byKey(const Key('help-plaque')), findsOneWidget);
     expect(find.text('HELP'), findsWidgets);
+    expect(find.byKey(const Key('sound-toggle')), findsOneWidget);
+    expect(find.byKey(const Key('table-settings')), findsOneWidget);
     expect(find.byKey(const Key('bank-plaque')), findsOneWidget);
     expect(find.text('BANK'), findsOneWidget);
     expect(find.byKey(const Key('roll-plaque')), findsOneWidget);
@@ -86,6 +88,15 @@ void main() {
     expect(roll.width, greaterThanOrEqualTo(140));
     expect(leave.height, greaterThanOrEqualTo(48));
     expect(score.height, greaterThanOrEqualTo(48));
+    final speaker = tester.getRect(find.byKey(const Key('sound-toggle')));
+    final gear = tester.getRect(find.byKey(const Key('table-settings')));
+    final help = tester.getRect(find.byKey(const Key('help-plaque')));
+    expect(speaker.overlaps(leave), isFalse);
+    expect(gear.overlaps(help), isFalse);
+    expect(speaker.overlaps(gear), isFalse);
+    expect(gear.right, lessThanOrEqualTo(help.left + 0.5));
+    expect(speaker.height, greaterThanOrEqualTo(44));
+    expect(gear.height, greaterThanOrEqualTo(44));
 
     // Secondary chrome stays on the crown — does not sit under BANK/ROLL.
     expect(score.bottom, lessThan(bank.top - 24));

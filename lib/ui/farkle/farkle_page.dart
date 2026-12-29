@@ -168,12 +168,6 @@ class FarklePage extends StatelessWidget {
             type: MaterialType.transparency,
             child: Stack(
               children: [
-                if (!landscape)
-                  Positioned(
-                    right: 8,
-                    top: pad.top + 4,
-                    child: TableChrome(session: session),
-                  ),
                 Positioned(
                   left: 0,
                   top: size.height * (landscape ? 0.04 : 0.06),
@@ -306,6 +300,8 @@ class FarklePage extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        TableChrome(session: session),
+                        const SizedBox(width: 6),
                         if (session.tableTalkEnabled) ...[
                           WayfindPlaque(
                             key: const Key('talk-plaque'),
@@ -313,21 +309,23 @@ class FarklePage extends StatelessWidget {
                             mark: RailMark.talk,
                             onTap: session.openTalkPad,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                         ],
                         if (!session.diceInFlight) ...[
                           WayfindPlaque(
                             key: const Key('help-plaque'),
                             label: 'HELP',
                             mark: RailMark.help,
+                            compact: true,
                             onTap: session.openHelp,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                         ],
                         WayfindPlaque(
                           key: const Key('score-plaque'),
                           label: 'SCORE',
                           mark: RailMark.score,
+                          compact: true,
                           onTap: session.openScorePad,
                         ),
                       ],

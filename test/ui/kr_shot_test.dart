@@ -149,6 +149,29 @@ void main() {
     await warm(tester);
     await tester.pump(const Duration(milliseconds: 320));
     await _shoot(tester, 'kr-farkle-tablet');
+
+    final one = await play();
+    view(tester, const Size(412, 915));
+    await tester.pumpWidget(listen(one));
+    await warm(tester);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('sound-toggle')), findsOneWidget);
+    expect(find.byKey(const Key('table-settings')), findsOneWidget);
+    await _shoot(tester, 'aq-farkle-phone-1seat');
+
+    final eightPhone = await play(
+      rules: HouseRules.official.copyWith(
+        mode: PlayMode.passAndPlay,
+        humanCount: 8,
+      ),
+    );
+    view(tester, const Size(412, 915));
+    await tester.pumpWidget(listen(eightPhone));
+    await warm(tester);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('score-stand-p7')), findsOneWidget);
+    expect(find.byKey(const Key('sound-toggle')), findsOneWidget);
+    await _shoot(tester, 'aq-farkle-phone-8seat');
   });
 }
 

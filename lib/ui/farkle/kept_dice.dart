@@ -257,9 +257,10 @@ class _KeptDie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final face = die.face ?? 1;
+    final tap = size < 44 ? 44.0 : size;
     Widget child = SizedBox(
-      width: size,
-      height: size,
+      width: tap,
+      height: tap,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,

@@ -50,9 +50,12 @@ class TableAudio {
   static final TableAudio instance = TableAudio._();
 
   AudioPlayer? _bed;
-  AudioPlayer? _sting;
-  AudioPlayer? _felt;
+  final List<AudioPlayer> _voices = [];
+  int _voice = 0;
   final Random _rng = Random();
+
+  /// Short effects share this many players so one hit does not cut the last.
+  static const voiceCount = 4;
 
   /// Widget tests read this; play stays silent.
   final List<TableSfx> debugCues = [];
@@ -172,20 +175,21 @@ class TableAudio {
     if (_ready || _disabled || _inWidgetTest) return;
     try {
       final bed = AudioPlayer(playerId: 'lamp-bed');
-      final sting = AudioPlayer(playerId: 'lamp-sting');
-      final felt = AudioPlayer(playerId: 'lamp-felt');
       await bed.setReleaseMode(ReleaseMode.loop);
       await bed.setPlayerMode(PlayerMode.mediaPlayer);
       await bed.setAudioContext(_context);
-      await sting.setReleaseMode(ReleaseMode.release);
-      await sting.setPlayerMode(PlayerMode.lowLatency);
-      await sting.setAudioContext(_context);
-      await felt.setReleaseMode(ReleaseMode.release);
-      await felt.setPlayerMode(PlayerMode.lowLatency);
-      await felt.setAudioContext(_context);
+      final voices = <AudioPlayer>[];
+      for (var i = 0; i < voiceCount; i++) {
+        final voice = AudioPlayer(playerId: 'lamp-voice-$i');
+        await voice.setReleaseMode(ReleaseMode.release);
+        await voice.setPlayerMode(PlayerMode.lowLatency);
+        await voice.setAudioContext(_context);
+        voices.add(voice);
+      }
       _bed = bed;
-      _sting = sting;
-      _felt = felt;
+      _voices
+        ..clear()
+        ..addAll(voices);
       _ready = true;
       await _preload();
     } on Object {
@@ -305,25 +309,32 @@ class TableAudio {
     int weight = 0,
   }) async {
     debugCues.add(kind);
-    if (muted || sfxMuted || !_shouldPlay || _inWidgetTest) return;
+    if (sfxMuted || !_shouldPlay || _inWidgetTest) return;
     if (hushed && _isSoftFelt(kind)) return;
     _heat = heat;
     await warm();
-    final sting = _sting;
-    if (!_ready || sting == null) return;
-    await _playOn(sting, kind, heat: heat, weight: weight, stopFirst: true);
+    final voice = _nextVoice();
+    if (voice == null) return;
+    await _playOn(voice, kind, heat: heat, weight: weight, stopFirst: false);
   }
 
   /// Second felt hit so a card slap and a chip sit can overlap.
   Future<void> layer(TableSfx kind, {TableHeat heat = TableHeat.mid}) async {
     debugCues.add(kind);
-    if (muted || sfxMuted || !_shouldPlay || _inWidgetTest) return;
+    if (sfxMuted || !_shouldPlay || _inWidgetTest) return;
     if (hushed && _isSoftFelt(kind)) return;
     _heat = heat;
     await warm();
-    final felt = _felt;
-    if (!_ready || felt == null) return;
-    await _playOn(felt, kind, heat: heat, weight: 0, stopFirst: false);
+    final voice = _nextVoice();
+    if (voice == null) return;
+    await _playOn(voice, kind, heat: heat, weight: 0, stopFirst: false);
+  }
+
+  AudioPlayer? _nextVoice() {
+    if (!_ready || _voices.isEmpty) return null;
+    final voice = _voices[_voice % _voices.length];
+    _voice++;
+    return voice;
   }
 
   Future<void> _playOn(
@@ -475,8 +486,10 @@ class TableAudio {
   Future<void> dispose() async {
     await _stopBed();
     try {
-      await _sting?.dispose();
-      await _felt?.dispose();
+      for (final voice in _voices) {
+        await voice.dispose();
+      }
+      _voices.clear();
       await _bed?.dispose();
     } on Object {
       // Quiet.
