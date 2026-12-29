@@ -390,11 +390,15 @@ class WayfindPlaque extends StatelessWidget {
     required this.label,
     required this.mark,
     required this.onTap,
+    this.compact = false,
+    this.showMark = true,
   });
 
   final String label;
   final RailMark mark;
   final VoidCallback onTap;
+  final bool compact;
+  final bool showMark;
 
   @override
   Widget build(BuildContext context) {
@@ -404,23 +408,30 @@ class WayfindPlaque extends StatelessWidget {
       child: CustomPaint(
         painter: const WalnutRailPainter(),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 64),
+          constraints: BoxConstraints(
+            minHeight: 48,
+            minWidth: compact ? 48 : 64,
+          ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+            padding: compact
+                ? const EdgeInsets.fromLTRB(6, 8, 6, 8)
+                : const EdgeInsets.fromLTRB(10, 8, 12, 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CustomPaint(
-                  key: ValueKey(mark),
-                  size: const Size(12, 12),
-                  painter: RailMarkPainter(mark),
-                ),
-                const SizedBox(width: 6),
+                if (showMark) ...[
+                  CustomPaint(
+                    key: ValueKey(mark),
+                    size: const Size(12, 12),
+                    painter: RailMarkPainter(mark),
+                  ),
+                  SizedBox(width: compact ? 4 : 6),
+                ],
                 Text(
                   label,
                   style: NightPalette.ivoryOnWalnut(
-                    size: 12,
-                    letterSpacing: 0.7,
+                    size: compact ? 11 : 12,
+                    letterSpacing: compact ? 0.2 : 0.7,
                     weight: FontWeight.w700,
                   ),
                 ),

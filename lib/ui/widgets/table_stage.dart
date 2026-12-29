@@ -19,6 +19,7 @@ class TableStage extends StatelessWidget {
     this.emboss = false,
     this.cupHolders = true,
     this.compact = false,
+    this.bottomInset,
   });
 
   final Widget child;
@@ -38,6 +39,9 @@ class TableStage extends StatelessWidget {
   /// Portrait-phone insets: more rail for thumbs, more crown for Leave/Score.
   final bool compact;
 
+  /// Extra felt inset above the bottom rail. Null keeps the default.
+  final double? bottomInset;
+
   @override
   Widget build(BuildContext context) {
     final crown = crownLeft != null || crownRight != null;
@@ -47,7 +51,7 @@ class TableStage extends StatelessWidget {
         : (compact ? (topHeavy ? 46.0 : 28.0) : (topHeavy ? 40.0 : 30.0));
     final bottom = foot != null
         ? (compact ? 118.0 : 102.0)
-        : (plaques.isEmpty ? 30.0 : 80.0);
+        : (bottomInset ?? (plaques.isEmpty ? 30.0 : 80.0));
     return Stack(
       children: [
         Positioned.fill(
@@ -75,28 +79,9 @@ class TableStage extends StatelessWidget {
             top: compact ? 8 : 10,
             child: Row(
               children: [
-                if (crownLeft != null)
-                  Flexible(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: crownLeft,
-                      ),
-                    ),
-                  ),
-                if (crownRight != null)
-                  Flexible(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: crownRight,
-                      ),
-                    ),
-                  ),
+                ?crownLeft,
+                const Spacer(),
+                if (crownRight != null) Flexible(child: crownRight!),
               ],
             ),
           ),
@@ -541,13 +526,25 @@ class WalnutTrayRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tray = CustomPaint(
-      painter: const _TrayPainter(),
-      child: SizedBox(
-        width: diameter,
-        height: diameter,
-        child: Padding(padding: const EdgeInsets.all(20), child: child),
-      ),
+    final tray = LayoutBuilder(
+      builder: (context, box) {
+        final side =
+            diameter ??
+            (box.maxWidth.isFinite && box.maxHeight.isFinite
+                ? math.min(box.maxWidth, box.maxHeight)
+                : 160.0);
+        return Center(
+          child: CustomPaint(
+            painter: const _TrayPainter(),
+            child: SizedBox(
+              key: const Key('walnut-tray'),
+              width: side,
+              height: side,
+              child: Padding(padding: const EdgeInsets.all(20), child: child),
+            ),
+          ),
+        );
+      },
     );
     if (onTap == null) return tray;
     return ShelfLift(onTap: onTap!, child: tray);

@@ -255,13 +255,10 @@ class _ScorecardPageState extends State<ScorecardPage> {
                         ),
                         decoration: InputDecoration(
                           hintText: 'Your score',
-                          hintStyle:
-                              NightPalette.inkOnCream(
-                                size: 20,
-                                weight: FontWeight.w400,
-                              ).copyWith(
-                                color: NightPalette.ink.withValues(alpha: 0.4),
-                              ),
+                          hintStyle: NightPalette.inkOnCream(
+                            size: 20,
+                            weight: FontWeight.w400,
+                          ).copyWith(color: const Color(0xFF4A3A28)),
                           filled: true,
                           fillColor: NightPalette.paper,
                           contentPadding: const EdgeInsets.symmetric(
@@ -440,41 +437,38 @@ class _ScorecardPageState extends State<ScorecardPage> {
                     key: const Key('leave-table'),
                     label: 'LEAVE',
                     mark: RailMark.leave,
+                    compact: true,
+                    showMark: false,
                     onTap: session.goBack,
                   ),
                   const SizedBox(width: 8),
                   TableChrome(session: session),
                   const Spacer(),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          WayfindPlaque(
-                            key: const Key('help-plaque'),
-                            label: 'HELP',
-                            mark: RailMark.help,
-                            onTap: session.openHelp,
-                          ),
-                          const SizedBox(width: 6),
-                          WayfindPlaque(
-                            key: const Key('hall-play'),
-                            label: 'HALL',
-                            mark: RailMark.hall,
-                            onTap: session.openHall,
-                          ),
-                          const SizedBox(width: 6),
-                          WayfindPlaque(
-                            key: const Key('needle-plaque'),
-                            label: 'NEEDLE',
-                            mark: RailMark.score,
-                            onTap: session.toggleNeedle,
-                          ),
-                        ],
-                      ),
-                    ),
+                  WayfindPlaque(
+                    key: const Key('help-plaque'),
+                    label: 'HELP',
+                    mark: RailMark.help,
+                    compact: true,
+                    showMark: false,
+                    onTap: session.openHelp,
+                  ),
+                  const SizedBox(width: 4),
+                  WayfindPlaque(
+                    key: const Key('hall-play'),
+                    label: 'HALL',
+                    mark: RailMark.hall,
+                    compact: true,
+                    showMark: false,
+                    onTap: session.openHall,
+                  ),
+                  const SizedBox(width: 4),
+                  WayfindPlaque(
+                    key: const Key('needle-plaque'),
+                    label: 'NEEDLE',
+                    mark: RailMark.score,
+                    compact: true,
+                    showMark: false,
+                    onTap: session.toggleNeedle,
                   ),
                 ],
               ),

@@ -255,13 +255,13 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
                               child: TextField(
                                 key: Key('shelf-name-$i'),
                                 controller: _names[i],
-                                enabled: i == 0 || !_lamps.contains(i),
+                                readOnly: i > 0 && _lamps.contains(i),
                                 textInputAction: TextInputAction.next,
                                 style: const TextStyle(
                                   fontFamily: 'Outfit',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: ShelfColors.ink,
+                                  color: Color(0xFF3D2A1C),
                                 ),
                                 decoration: InputDecoration(
                                   labelText: i == 0

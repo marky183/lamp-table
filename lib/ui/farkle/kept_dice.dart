@@ -123,22 +123,48 @@ class KeptDiceRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var g = 0; g < groups.length; g++) ...[
-                    if (g > 0) SizedBox(width: dense ? 8 : 12),
-                    _KeptGroup(
-                      dice: groups[g],
-                      size: dieSize,
-                      badIds: match.problemHoldIds,
-                      canReturn: canReturn,
-                      onReturn: onReturn,
-                      reduceMotion: reduce,
-                    ),
+            child: DecoratedBox(
+              key: const Key('kept-strip'),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF5A3820),
+                    Color(0xFF3A2214),
+                    Color(0xFF2A160C),
                   ],
+                ),
+                border: Border.all(color: const Color(0x88C9A24A), width: 1),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x66000000),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
                 ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var g = 0; g < groups.length; g++) ...[
+                        if (g > 0) SizedBox(width: dense ? 8 : 12),
+                        _KeptGroup(
+                          dice: groups[g],
+                          size: dieSize,
+                          badIds: match.problemHoldIds,
+                          canReturn: canReturn,
+                          onReturn: onReturn,
+                          reduceMotion: reduce,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -248,7 +274,7 @@ class _KeptDie extends StatelessWidget {
           DieSprite(
             asset: DiceSprites.kept(face),
             size: size,
-            held: !bad,
+            held: false,
             bad: bad,
             angle: 0.04 * ((die.id % 5) - 2),
           ),
