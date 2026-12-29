@@ -115,13 +115,6 @@ class FarklePage extends StatelessWidget {
       child: Column(
         children: [
           _RaceAndStands(session: session, match: match, phone: phone),
-          KeptDiceRow(
-            match: match,
-            canReturn: canAct && match.phase == TurnPhase.selecting,
-            onReturn: session.toggleDie,
-            compact: phone,
-            dense: match.players.length >= 5,
-          ),
           Expanded(
             child: DicePourTable(
               dice: match.dice.any((d) => d.face != null)
@@ -152,6 +145,13 @@ class FarklePage extends StatelessWidget {
                 style: NightPalette.ivoryOnWalnut(size: 12, letterSpacing: 0.3),
               ),
             ),
+          ),
+          KeptDiceRow(
+            match: match,
+            canReturn: canAct && match.phase == TurnPhase.selecting,
+            onReturn: session.toggleDie,
+            compact: phone,
+            dense: match.players.length >= 5,
           ),
         ],
       ),
@@ -348,7 +348,11 @@ class FarklePage extends StatelessWidget {
                   Positioned(
                     left: phone ? 10 : 16,
                     right: phone ? 10 : 16,
-                    bottom: pad.bottom + actionH + (phone ? 14 : 18),
+                    bottom:
+                        pad.bottom +
+                        actionH +
+                        (phone ? 14 : 18) +
+                        (keptDiceOf(match).isEmpty ? 0 : 58),
                     child: SitDownCoach(session: session),
                   ),
               ],

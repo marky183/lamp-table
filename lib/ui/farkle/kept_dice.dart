@@ -291,7 +291,7 @@ class _KeptDie extends StatelessWidget {
           return Opacity(
             opacity: t.clamp(0.0, 1.0),
             child: Transform.translate(
-              offset: Offset(0, (1 - t) * 26),
+              offset: Offset(0, (1 - t) * -26),
               child: Transform.scale(scale: 0.86 + 0.14 * t, child: c),
             ),
           );

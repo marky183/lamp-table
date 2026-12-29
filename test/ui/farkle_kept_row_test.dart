@@ -115,6 +115,12 @@ void main() {
     expect(find.byKey(const Key('kept-turn-score')), findsOneWidget);
     expect(find.text('100'), findsWidgets);
     expect(find.text('this turn'), findsOneWidget);
+    final kept = tester.getRect(find.byKey(const Key('kept-dice-row')));
+    final caption = tester.getRect(find.byKey(const Key('hold-caption')));
+    final bank = tester.getRect(find.byKey(const Key('bank-plaque')));
+    expect(caption.bottom, lessThanOrEqualTo(kept.top + 1));
+    expect(kept.bottom, lessThanOrEqualTo(bank.top - 2));
+    expect(kept.bottom, greaterThan(bank.top - 28));
 
     await tester.tap(find.byKey(const Key('kept-die-0')));
     await tester.pump();
@@ -201,6 +207,53 @@ void main() {
     expect(find.byKey(const Key('kept-dice-row')), findsOneWidget);
     expect(find.byKey(const Key('score-stand-p3')), findsOneWidget);
     expect(find.byKey(const Key('pit-die-4')), findsOneWidget);
+    final kept = tester.getRect(find.byKey(const Key('kept-dice-row')));
+    final bank = tester.getRect(find.byKey(const Key('bank-plaque')));
+    expect(kept.bottom, lessThanOrEqualTo(bank.top - 2));
+  });
+
+  testWidgets('kept strip sits above BANK on tablet landscape', (tester) async {
+    view(tester, const Size(1024, 768));
+    final session = await play();
+    await holdScoring(session.match!);
+    session.match = session.match;
+    await tester.pumpWidget(listen(session));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 320));
+    final kept = tester.getRect(find.byKey(const Key('kept-dice-row')));
+    final caption = tester.getRect(find.byKey(const Key('hold-caption')));
+    final bank = tester.getRect(find.byKey(const Key('bank-plaque')));
+    final tray = tester.getRect(find.byKey(const Key('walnut-tray')));
+    expect(caption.bottom, lessThanOrEqualTo(kept.top + 1));
+    expect(kept.bottom, lessThanOrEqualTo(bank.top - 2));
+    expect(tray.width, greaterThan(220));
+    expect(tray.bottom, lessThanOrEqualTo(caption.top + 1));
+  });
+
+  testWidgets('eight stands stay visible with the kept strip above BANK', (
+    tester,
+  ) async {
+    view(tester, const Size(412, 915));
+    final session = await play(
+      rules: HouseRules.official.copyWith(
+        mode: PlayMode.passAndPlay,
+        humanCount: 8,
+      ),
+    );
+    await holdScoring(session.match!);
+    session.match = session.match;
+    await tester.pumpWidget(listen(session));
+    await tester.pump();
+    for (var i = 0; i < 8; i++) {
+      final stand = tester.getRect(find.byKey(Key('score-stand-p$i')));
+      expect(stand.top, greaterThanOrEqualTo(0));
+      expect(stand.bottom, lessThan(915));
+      expect(stand.left, greaterThanOrEqualTo(0));
+      expect(stand.right, lessThanOrEqualTo(412));
+    }
+    final kept = tester.getRect(find.byKey(const Key('kept-dice-row')));
+    final bank = tester.getRect(find.byKey(const Key('bank-plaque')));
+    expect(kept.bottom, lessThanOrEqualTo(bank.top - 2));
   });
 
   testWidgets('this toss and sitting stay honest beside the kept row', (
