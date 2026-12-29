@@ -2349,6 +2349,7 @@ class TableSession extends ChangeNotifier {
     TableMotion.speed = animPercent / 100;
     TableAudio.instance.setGain(volumePercent / 100);
     TableAudio.instance.setNeedle(off: !musicOn, album: albumIndex);
+    unawaited(TableAudio.instance.warm());
     notifyListeners();
   }
 

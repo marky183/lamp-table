@@ -123,7 +123,11 @@ class _FishPageState extends State<FishPage> {
       }
       setState(() => _beat = next);
       _speak(live, _beat);
-      TableAudio.instance.cue(_beat == 1 ? TableSfx.cardPlay : TableSfx.win);
+      TableAudio.instance.cue(
+        _beat == 1
+            ? TableSfx.cardPlay
+            : (_laidBook(live) ? TableSfx.book : TableSfx.cardPlay),
+      );
       _schedule(live);
     });
   }

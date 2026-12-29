@@ -23,6 +23,8 @@ enum TableSfx {
   chipLift,
   runLock,
   deadTrade,
+  book,
+  tap,
 }
 
 enum TableHeat { slog, mid, heater, late }
@@ -35,14 +37,11 @@ class TableMotion {
 
 /// Living-room bed + table stings. Needle mute / Help hush stay.
 ///
-/// Original assets from `tool/gen_table_audio.py` (no borrowed samples):
-/// - `audio/music/{after_midnight,sunday_gin,kitchen_radio,low_light}.wav` loop
-/// - `pour_1..4` cup onto wood/felt · `settle_1..4` last clicks
-/// - `hold_1..4` tap a die · `bank_1..4` quiet→late race · `hot_1..4` hotter
-/// - `farkle_1..4` consecutive Farkles, heavier · `six_die_1..2` rare sting
-/// - `hand_1..3` Hand to · `win_1..3` pad closed
-/// - `card_1..4` discard · `chip_1..4` sit · `lift_1..3` one-eye
-/// - `lock_1..3` a run locks · `dead_1..3` dead-card trade
+/// CC0 parlor pack. Sources and edits are in `assets/audio/LICENSES.md`.
+/// - `audio/music/parlor.ogg` loop
+/// - `pour` cup shake · `settle` die on the table · `hold` die set down
+/// - `bank` chip clink · `farkle` wooden knock · `hot` chip stack
+/// - `book` card fan · `tap` plaque · `win` chip flourish
 ///
 /// Tests and missing plugins stay quiet.
 class TableAudio {
@@ -78,85 +77,85 @@ class TableAudio {
   TableHeat _heat = TableHeat.mid;
 
   static const _pours = [
-    'audio/sfx/pour_1.wav',
-    'audio/sfx/pour_2.wav',
-    'audio/sfx/pour_3.wav',
-    'audio/sfx/pour_4.wav',
+    'audio/sfx/pour_1.ogg',
+    'audio/sfx/pour_2.ogg',
+    'audio/sfx/pour_3.ogg',
+    'audio/sfx/pour_4.ogg',
   ];
   static const _settles = [
-    'audio/sfx/settle_1.wav',
-    'audio/sfx/settle_2.wav',
-    'audio/sfx/settle_3.wav',
-    'audio/sfx/settle_4.wav',
+    'audio/sfx/settle_1.ogg',
+    'audio/sfx/settle_2.ogg',
+    'audio/sfx/settle_3.ogg',
+    'audio/sfx/settle_4.ogg',
   ];
   static const _holds = [
-    'audio/sfx/hold_1.wav',
-    'audio/sfx/hold_2.wav',
-    'audio/sfx/hold_3.wav',
-    'audio/sfx/hold_4.wav',
+    'audio/sfx/hold_1.ogg',
+    'audio/sfx/hold_2.ogg',
+    'audio/sfx/hold_3.ogg',
+    'audio/sfx/hold_4.ogg',
   ];
   static const _banks = [
-    'audio/sfx/bank_1.wav',
-    'audio/sfx/bank_2.wav',
-    'audio/sfx/bank_3.wav',
-    'audio/sfx/bank_4.wav',
+    'audio/sfx/bank_1.ogg',
+    'audio/sfx/bank_2.ogg',
+    'audio/sfx/bank_3.ogg',
+    'audio/sfx/bank_4.ogg',
   ];
   static const _farkles = [
-    'audio/sfx/farkle_1.wav',
-    'audio/sfx/farkle_2.wav',
-    'audio/sfx/farkle_3.wav',
-    'audio/sfx/farkle_4.wav',
+    'audio/sfx/farkle_1.ogg',
+    'audio/sfx/farkle_2.ogg',
+    'audio/sfx/farkle_3.ogg',
+    'audio/sfx/farkle_4.ogg',
   ];
   static const _hot = [
-    'audio/sfx/hot_1.wav',
-    'audio/sfx/hot_2.wav',
-    'audio/sfx/hot_3.wav',
-    'audio/sfx/hot_4.wav',
+    'audio/sfx/hot_1.ogg',
+    'audio/sfx/hot_2.ogg',
+    'audio/sfx/hot_3.ogg',
+    'audio/sfx/hot_4.ogg',
   ];
   static const _hands = [
-    'audio/sfx/hand_1.wav',
-    'audio/sfx/hand_2.wav',
-    'audio/sfx/hand_3.wav',
+    'audio/sfx/hand_1.ogg',
+    'audio/sfx/hand_2.ogg',
+    'audio/sfx/hand_3.ogg',
   ];
   static const _wins = [
-    'audio/sfx/win_1.wav',
-    'audio/sfx/win_2.wav',
-    'audio/sfx/win_3.wav',
+    'audio/sfx/win_1.ogg',
+    'audio/sfx/win_2.ogg',
+    'audio/sfx/win_3.ogg',
   ];
-  static const _six = ['audio/sfx/six_die_1.wav', 'audio/sfx/six_die_2.wav'];
+  static const _six = ['audio/sfx/six_die_1.ogg', 'audio/sfx/six_die_2.ogg'];
   static const _cards = [
-    'audio/sfx/card_1.wav',
-    'audio/sfx/card_2.wav',
-    'audio/sfx/card_3.wav',
-    'audio/sfx/card_4.wav',
+    'audio/sfx/card_1.ogg',
+    'audio/sfx/card_2.ogg',
+    'audio/sfx/card_3.ogg',
+    'audio/sfx/card_4.ogg',
   ];
   static const _chips = [
-    'audio/sfx/chip_1.wav',
-    'audio/sfx/chip_2.wav',
-    'audio/sfx/chip_3.wav',
-    'audio/sfx/chip_4.wav',
+    'audio/sfx/chip_1.ogg',
+    'audio/sfx/chip_2.ogg',
+    'audio/sfx/chip_3.ogg',
   ];
   static const _lifts = [
-    'audio/sfx/lift_1.wav',
-    'audio/sfx/lift_2.wav',
-    'audio/sfx/lift_3.wav',
+    'audio/sfx/lift_1.ogg',
+    'audio/sfx/lift_2.ogg',
+    'audio/sfx/lift_3.ogg',
   ];
   static const _locks = [
-    'audio/sfx/lock_1.wav',
-    'audio/sfx/lock_2.wav',
-    'audio/sfx/lock_3.wav',
+    'audio/sfx/lock_1.ogg',
+    'audio/sfx/lock_2.ogg',
+    'audio/sfx/lock_3.ogg',
   ];
   static const _deads = [
-    'audio/sfx/dead_1.wav',
-    'audio/sfx/dead_2.wav',
-    'audio/sfx/dead_3.wav',
+    'audio/sfx/dead_1.ogg',
+    'audio/sfx/dead_2.ogg',
+    'audio/sfx/dead_3.ogg',
   ];
-  static const _beds = [
-    'audio/music/after_midnight.wav',
-    'audio/music/sunday_gin.wav',
-    'audio/music/kitchen_radio.wav',
-    'audio/music/low_light.wav',
+  static const _books = ['audio/sfx/book_1.ogg', 'audio/sfx/book_2.ogg'];
+  static const _taps = [
+    'audio/sfx/tap_1.ogg',
+    'audio/sfx/tap_2.ogg',
+    'audio/sfx/tap_3.ogg',
   ];
+  static const _beds = ['audio/music/parlor.ogg'];
 
   bool get _inWidgetTest {
     try {
@@ -188,9 +187,37 @@ class TableAudio {
       _sting = sting;
       _felt = felt;
       _ready = true;
+      await _preload();
     } on Object {
       _disabled = true;
       _ready = false;
+    }
+  }
+
+  Future<void> _preload() async {
+    final paths = <String>{
+      ..._pours,
+      ..._settles,
+      ..._holds,
+      ..._banks,
+      ..._farkles,
+      ..._hot,
+      ..._hands,
+      ..._wins,
+      ..._six,
+      ..._cards,
+      ..._chips,
+      ..._lifts,
+      ..._locks,
+      ..._deads,
+      ..._books,
+      ..._taps,
+      ..._beds,
+    };
+    try {
+      await AudioCache.instance.loadAll(paths.toList());
+    } on Object {
+      // First play can still load on demand.
     }
   }
 
@@ -227,10 +254,10 @@ class TableAudio {
 
   double _bedVol() {
     var v = switch (_heat) {
-      TableHeat.slog => 0.13,
-      TableHeat.mid => 0.2,
-      TableHeat.heater => 0.27,
-      TableHeat.late => 0.34,
+      TableHeat.slog => 0.10,
+      TableHeat.mid => 0.14,
+      TableHeat.heater => 0.18,
+      TableHeat.late => 0.22,
     };
     if (hushed) v *= 0.3;
     return (v * gain).clamp(0.0, 1.0);
@@ -344,6 +371,8 @@ class TableAudio {
       TableSfx.chipLift => _lifts,
       TableSfx.runLock => _locks,
       TableSfx.deadTrade => _deads,
+      TableSfx.book => _books,
+      TableSfx.tap => _taps,
     };
     _line++;
     return bank[(_line + _rng.nextInt(bank.length)) % bank.length];
@@ -375,6 +404,8 @@ class TableAudio {
       TableSfx.chipLift => 0.42,
       TableSfx.runLock => 0.64,
       TableSfx.deadTrade => 0.36,
+      TableSfx.book => 0.52,
+      TableSfx.tap => 0.32,
     };
     v *= switch (heat) {
       TableHeat.slog => 0.78,
@@ -387,25 +418,10 @@ class TableAudio {
   }
 
   double _rateFor(TableSfx kind, TableHeat heat) {
-    // Dice-on-table stays at concert pitch. Pitch-shifting made the old pack MIDI.
-    if (kind == TableSfx.pour ||
-        kind == TableSfx.settle ||
-        kind == TableSfx.hold ||
-        kind == TableSfx.farkle ||
-        kind == TableSfx.sixDie ||
-        kind == TableSfx.cardPlay ||
-        kind == TableSfx.chipPlace ||
-        kind == TableSfx.chipLift ||
-        kind == TableSfx.deadTrade ||
-        kind == TableSfx.runLock) {
-      return 1;
-    }
-    return switch (heat) {
-      TableHeat.slog => 1,
-      TableHeat.mid => 1,
-      TableHeat.heater => 1.02,
-      TableHeat.late => 1.04,
-    };
+    // Small rate drift so repeated real hits do not land on the same pitch.
+    final drift = (_rng.nextDouble() - 0.5) * 0.06;
+    final late = heat == TableHeat.late && kind == TableSfx.win ? 0.01 : 0.0;
+    return (1 + drift + late).clamp(0.96, 1.05);
   }
 
   bool get _shouldPlay {

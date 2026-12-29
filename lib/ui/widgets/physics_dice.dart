@@ -767,7 +767,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
     if (b.z < 0) {
       b.z = 0;
       b.bounces++;
-      if (b.bounces <= 3) {
+      if (b.bounces <= 3 && !TableMotion.reduce) {
         TableAudio.instance.cue(TableSfx.settle);
       }
       if (!b.landed) {

@@ -11,16 +11,19 @@ void main() {
 
   test('Run table hits are original variants on disk', () {
     const files = [
-      'assets/audio/sfx/card_1.wav',
-      'assets/audio/sfx/card_4.wav',
-      'assets/audio/sfx/chip_1.wav',
-      'assets/audio/sfx/chip_4.wav',
-      'assets/audio/sfx/lift_1.wav',
-      'assets/audio/sfx/lift_3.wav',
-      'assets/audio/sfx/lock_1.wav',
-      'assets/audio/sfx/lock_3.wav',
-      'assets/audio/sfx/dead_1.wav',
-      'assets/audio/sfx/dead_3.wav',
+      'assets/audio/sfx/card_1.ogg',
+      'assets/audio/sfx/card_4.ogg',
+      'assets/audio/sfx/chip_1.ogg',
+      'assets/audio/sfx/chip_3.ogg',
+      'assets/audio/sfx/lift_1.ogg',
+      'assets/audio/sfx/lift_3.ogg',
+      'assets/audio/sfx/lock_1.ogg',
+      'assets/audio/sfx/lock_3.ogg',
+      'assets/audio/sfx/dead_1.ogg',
+      'assets/audio/sfx/dead_3.ogg',
+      'assets/audio/sfx/book_1.ogg',
+      'assets/audio/sfx/tap_1.ogg',
+      'assets/audio/music/parlor.ogg',
     ];
     for (final path in files) {
       final f = File(path);
@@ -39,6 +42,9 @@ void main() {
     expect(audio.debugAsset(TableSfx.bank), contains('bank_'));
     expect(audio.debugAsset(TableSfx.handoff), contains('hand_'));
     expect(audio.debugAsset(TableSfx.win), contains('win_'));
+    expect(audio.debugAsset(TableSfx.book), contains('book_'));
+    expect(audio.debugAsset(TableSfx.tap), contains('tap_'));
+    expect(audio.debugAsset(TableSfx.pour), contains('.ogg'));
   });
 
   test('Run heat follows the lead run, late when the board is close', () {

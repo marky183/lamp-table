@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../audio/table_audio.dart';
 import '../../engine/score_copy.dart';
 import '../../theme/looks.dart';
 
@@ -38,7 +39,10 @@ class RailPlaque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        TableAudio.instance.cue(TableSfx.tap);
+        onTap();
+      },
       behavior: HitTestBehavior.opaque,
       child: CustomPaint(
         painter: const WalnutRailPainter(),
@@ -403,7 +407,10 @@ class WayfindPlaque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        TableAudio.instance.cue(TableSfx.tap);
+        onTap();
+      },
       behavior: HitTestBehavior.opaque,
       child: CustomPaint(
         painter: const WalnutRailPainter(),
@@ -462,7 +469,12 @@ class HandOffBar extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final phone = size.shortestSide < 600 && size.width <= size.height;
     return GestureDetector(
-      onTap: enabled ? onTap : null,
+      onTap: enabled
+          ? () {
+              TableAudio.instance.cue(TableSfx.tap);
+              onTap();
+            }
+          : null,
       behavior: HitTestBehavior.opaque,
       child: CustomPaint(
         painter: RivetedPlaquePainter(kind: PlaqueKind.roll, muted: !enabled),
@@ -523,7 +535,12 @@ class BankPlaque extends StatelessWidget {
     final ink = enabled ? NightPalette.ink : const Color(0x5C1A1208);
     final tall = height >= 84;
     return GestureDetector(
-      onTap: enabled ? onTap : null,
+      onTap: enabled
+          ? () {
+              TableAudio.instance.cue(TableSfx.tap);
+              onTap?.call();
+            }
+          : null,
       behavior: HitTestBehavior.opaque,
       child: CustomPaint(
         painter: RivetedPlaquePainter(kind: PlaqueKind.bank, muted: !enabled),
@@ -584,7 +601,12 @@ class RollPlaque extends StatelessWidget {
     final twoLine = parts.length >= 2;
     final ivory = NightPalette.ivory.withValues(alpha: enabled ? 1 : 0.55);
     return GestureDetector(
-      onTap: enabled ? onTap : null,
+      onTap: enabled
+          ? () {
+              TableAudio.instance.cue(TableSfx.tap);
+              onTap?.call();
+            }
+          : null,
       behavior: HitTestBehavior.opaque,
       child: CustomPaint(
         painter: RivetedPlaquePainter(kind: PlaqueKind.roll, muted: !enabled),
