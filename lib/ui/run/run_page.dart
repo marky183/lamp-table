@@ -53,26 +53,33 @@ class _RunPageState extends State<RunPage> {
         mark: RailMark.leave,
         onTap: session.goBack,
       ),
-      crownRight: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(width: 6),
-          TableChrome(session: session),
-          const SizedBox(width: 6),
-          WayfindPlaque(
-            key: const Key('help-plaque'),
-            label: 'HELP',
-            mark: RailMark.help,
-            onTap: session.openHelp,
+      crownRight: Align(
+        alignment: Alignment.centerRight,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(width: 6),
+              TableChrome(session: session),
+              const SizedBox(width: 6),
+              WayfindPlaque(
+                key: const Key('help-plaque'),
+                label: 'HELP',
+                mark: RailMark.help,
+                onTap: session.openHelp,
+              ),
+              const SizedBox(width: 6),
+              WayfindPlaque(
+                key: const Key('run-house'),
+                label: 'HOUSE',
+                mark: RailMark.score,
+                onTap: session.openRules,
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          WayfindPlaque(
-            key: const Key('run-house'),
-            label: 'HOUSE',
-            mark: RailMark.score,
-            onTap: session.openRules,
-          ),
-        ],
+        ),
       ),
       foot: _HandRail(
         match: match,

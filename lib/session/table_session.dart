@@ -149,6 +149,27 @@ class TableSession extends ChangeNotifier {
   /// Tests set these to [Duration.zero] so a full Official game can run.
   Duration thinkPause = const Duration(milliseconds: 520);
 
+  Completer<void>? _fishBeatGate;
+
+  /// Go Fish page holds the AI until the ask / book beats finish or are skipped.
+  void openFishBeats() {
+    final gate = _fishBeatGate;
+    if (gate != null && !gate.isCompleted) return;
+    _fishBeatGate = Completer<void>();
+  }
+
+  void closeFishBeats() {
+    final gate = _fishBeatGate;
+    _fishBeatGate = null;
+    if (gate != null && !gate.isCompleted) gate.complete();
+  }
+
+  Future<void> waitFishBeats() async {
+    final gate = _fishBeatGate;
+    if (gate == null) return;
+    await gate.future.timeout(const Duration(seconds: 8), onTimeout: () {});
+  }
+
   /// Which saved table the play surface should show.
   String? foreground;
   Duration tossPause = const Duration(milliseconds: 1520);
@@ -683,7 +704,6 @@ class TableSession extends ChangeNotifier {
     if (!pond.canAsk(target, rank)) return;
     pond.ask(target, rank);
     await store.saveFish(pond);
-    notifyListeners();
     if (pond.handingOff &&
         pond.pendingHandTo != null &&
         !pond.seats[pond.pendingHandTo!].isHuman) {
@@ -691,7 +711,9 @@ class TableSession extends ChangeNotifier {
       await store.saveFish(pond);
       notifyListeners();
       await _runFishAi();
+      return;
     }
+    notifyListeners();
   }
 
   Future<void> _runFishAi() async {
@@ -703,18 +725,34 @@ class TableSession extends ChangeNotifier {
     notifyListeners();
     try {
       var guard = 0;
-      while (!pond.actorSeat.isHuman &&
-          pond.phase == FishPhase.asking &&
-          !pond.over &&
-          guard < 40) {
+      while (!pond.over && guard < 40) {
+        if (pond.handingOff) {
+          final next = pond.pendingHandTo;
+          if (next != null &&
+              next >= 0 &&
+              next < pond.seats.length &&
+              !pond.seats[next].isHuman) {
+            pond.handToNext();
+            await store.saveFish(pond);
+            notifyListeners();
+            continue;
+          }
+          break;
+        }
+        if (pond.actorSeat.isHuman || pond.phase != FishPhase.asking) break;
         guard++;
         if (thinkPause > Duration.zero) {
-          await Future<void>.delayed(
-            guard == 1 ? thinkPause : const Duration(milliseconds: 2800),
-          );
+          if (guard == 1) {
+            await Future<void>.delayed(thinkPause);
+          } else {
+            await Future<void>.delayed(Duration.zero);
+            await waitFishBeats();
+            await Future<void>.delayed(thinkPause);
+          }
         }
         final pick = pond.lampAsk();
         if (pick == null) break;
+        if (thinkPause > Duration.zero) openFishBeats();
         pond.ask(pick.target, pick.rank);
         await store.saveFish(pond);
         notifyListeners();
@@ -1979,6 +2017,10 @@ class TableSession extends ChangeNotifier {
   /// Live AI seat only. Engine [FarkleAi.finishSeat] still auto-clears Farkles in tests.
   @visibleForTesting
   Future<void> driveAiSeat() => _runAi();
+
+  /// Live Go Fish AI seat. Tests use this to start Lamp without a shelf deal.
+  @visibleForTesting
+  Future<void> driveFishAi() => _runFishAi();
 
   Future<void> acknowledgeHandoff() async {
     final pond = fish;

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../audio/table_audio.dart';
+
 import '../../engine/go_fish.dart';
 import '../../session/table_session.dart';
 import '../../theme/looks.dart';
@@ -47,12 +48,25 @@ class _FishPageState extends State<FishPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    widget.session.closeFishBeats();
     super.dispose();
   }
 
   int? _youIndex(FishMatch match) {
     final i = match.seats.indexWhere((s) => s.isHuman);
     return i < 0 ? 0 : i;
+  }
+
+  bool _handoffIsHuman(FishMatch match) {
+    final i = match.pendingHandTo ?? match.actor;
+    if (i < 0 || i >= match.seats.length) return true;
+    return match.seats[i].isHuman;
+  }
+
+  int _beatMs() {
+    final base = _quick ? 450 : 1300;
+    final speed = TableMotion.speed.clamp(0.7, 1.4);
+    return (base / speed).round().clamp(320, 2200);
   }
 
   void _arm(FishMatch? match) {
@@ -64,6 +78,7 @@ class _FishPageState extends State<FishPage> {
     if (widget.session.thinkPause == Duration.zero) return;
     _seenAsks = match.asks;
     _beat = 0;
+    widget.session.openFishBeats();
     _speak(match, 0);
     _schedule(match);
   }
@@ -82,6 +97,7 @@ class _FishPageState extends State<FishPage> {
 
   void _endBeats() {
     _timer?.cancel();
+    widget.session.closeFishBeats();
     if (_beat < 0) return;
     setState(() => _beat = -1);
   }
@@ -94,13 +110,14 @@ class _FishPageState extends State<FishPage> {
       _endBeats();
       return;
     }
-    final ms = _quick ? 450 : 1300;
+    final ms = _beatMs();
     _timer = Timer(Duration(milliseconds: ms), () {
       if (!mounted) return;
       final live = widget.session.fish;
       if (live == null) return;
       final next = _beat + 1;
       if (next >= _beatCount(live)) {
+        widget.session.closeFishBeats();
         setState(() => _beat = -1);
         return;
       }
@@ -113,6 +130,7 @@ class _FishPageState extends State<FishPage> {
 
   void _skip() {
     _timer?.cancel();
+    widget.session.closeFishBeats();
     setState(() => _beat = -1);
   }
 
@@ -159,6 +177,7 @@ class _FishPageState extends State<FishPage> {
       round: !landscape,
       topHeavy: !landscape,
       compact: phone,
+      bottomInset: phone ? 52 : 46,
       crownLeft: WayfindPlaque(
         key: const Key('leave-table'),
         label: 'LEAVE',
@@ -166,30 +185,44 @@ class _FishPageState extends State<FishPage> {
         onTap: session.goBack,
       ),
       crownRight: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          if (!match.unlocked && !match.over) ...[
-            for (final n in const [2, 3, 4]) ...[
-              GoldPill(
-                key: Key('fish-seats-$n'),
-                label: '$n',
-                selected: match.seatCount == n,
-                onTap: () => session.setFishSeats(n),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!match.unlocked && !match.over) ...[
+                      for (final n in const [2, 3, 4]) ...[
+                        GoldPill(
+                          key: Key('fish-seats-$n'),
+                          label: '$n',
+                          selected: match.seatCount == n,
+                          onTap: () => session.setFishSeats(n),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      GoldPill(
+                        key: const Key('fish-lamp'),
+                        label: match.seats.any((s) => !s.isHuman)
+                            ? 'Lamp sits'
+                            : 'Seat Lamp',
+                        selected: match.seats.any((s) => !s.isHuman),
+                        onTap: () => session.seatFishLamp(
+                          !match.seats.any((s) => !s.isHuman),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    TableChrome(session: session),
+                  ],
+                ),
               ),
-              const SizedBox(width: 4),
-            ],
-            GoldPill(
-              key: const Key('fish-lamp'),
-              label: match.seats.any((s) => !s.isHuman)
-                  ? 'Lamp sits'
-                  : 'Seat Lamp',
-              selected: match.seats.any((s) => !s.isHuman),
-              onTap: () =>
-                  session.seatFishLamp(!match.seats.any((s) => !s.isHuman)),
             ),
-            const SizedBox(width: 6),
-          ],
-          TableChrome(session: session),
+          ),
           const SizedBox(width: 6),
           WayfindPlaque(
             key: const Key('help-plaque'),
@@ -348,7 +381,10 @@ class _FishPageState extends State<FishPage> {
                 child: table,
               ),
             ),
-            if (match.handingOff && !match.over && _beat < 0)
+            if (match.handingOff &&
+                !match.over &&
+                _beat < 0 &&
+                _handoffIsHuman(match))
               Positioned.fill(
                 child: _FishHandoff(
                   name: session.fishHandoffName,
@@ -687,28 +723,51 @@ class _HandRack extends StatelessWidget {
         ),
       );
     }
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: SingleChildScrollView(
-        key: const Key('fish-hand'),
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final card in sorted) ...[
-              AnimalCard(
-                key: Key('fish-card-${card.code}'),
-                rank: card.rank,
-                width: 68,
-                height: 92,
-                selected: heldRank == card.rank,
-                onTap: acting ? () => onHold(card.rank) : null,
-              ),
-              const SizedBox(width: 6),
-            ],
-          ],
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final n = sorted.length;
+        final maxW = box.maxWidth.isFinite ? box.maxWidth : 360.0;
+        var cardW = 68.0;
+        var cardH = 92.0;
+        const gap = 6.0;
+        var step = cardW + gap;
+        final needed = n * cardW + (n - 1) * gap;
+        if (n > 1 && needed > maxW) {
+          step = (maxW - cardW) / (n - 1);
+          if (step < cardW * 0.46) {
+            cardW = ((maxW) / (1 + (n - 1) * 0.46)).clamp(42.0, 68.0);
+            cardH = cardW * 92 / 68;
+            step = n > 1 ? (maxW - cardW) / (n - 1) : 0;
+          }
+        }
+        final width = n == 1 ? cardW : step * (n - 1) + cardW;
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            key: const Key('fish-hand'),
+            width: width.clamp(0, maxW),
+            height: cardH + 12,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Positioned(
+                    left: i * step,
+                    bottom: 0,
+                    child: AnimalCard(
+                      key: Key('fish-card-${sorted[i].code}'),
+                      rank: sorted[i].rank,
+                      width: cardW,
+                      height: cardH,
+                      selected: heldRank == sorted[i].rank,
+                      onTap: acting ? () => onHold(sorted[i].rank) : null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

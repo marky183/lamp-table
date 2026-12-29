@@ -80,16 +80,36 @@ def _walnut():
     out = nodes.new("ShaderNodeOutputMaterial")
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     wave = nodes.new("ShaderNodeTexWave")
+    wave_y = nodes.new("ShaderNodeTexWave")
+    noise = nodes.new("ShaderNodeTexNoise")
     mix = nodes.new("ShaderNodeMix")
+    mix_grain = nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
+    mix_grain.data_type = "FLOAT"
     wave.wave_type = "BANDS"
     wave.bands_direction = "X"
-    wave.inputs["Scale"].default_value = 4.8
-    wave.inputs["Distortion"].default_value = 3.6
-    wave.inputs["Detail"].default_value = 4.0
-    mix.inputs["A"].default_value = (0.16, 0.07, 0.03, 1)
-    mix.inputs["B"].default_value = (0.36, 0.18, 0.08, 1)
-    links.new(wave.outputs["Color"], mix.inputs["Factor"])
+    wave.inputs["Scale"].default_value = 6.4
+    wave.inputs["Distortion"].default_value = 4.2
+    wave.inputs["Detail"].default_value = 6.0
+    wave_y.wave_type = "BANDS"
+    wave_y.bands_direction = "Y"
+    wave_y.inputs["Scale"].default_value = 7.2
+    wave_y.inputs["Distortion"].default_value = 5.0
+    wave_y.inputs["Detail"].default_value = 6.0
+    noise.inputs["Scale"].default_value = 18.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.55
+    mix_grain.inputs["Factor"].default_value = 0.48
+    links.new(wave.outputs["Fac"], mix_grain.inputs["A"])
+    links.new(wave_y.outputs["Fac"], mix_grain.inputs["B"])
+    mix_noise = nodes.new("ShaderNodeMix")
+    mix_noise.data_type = "FLOAT"
+    mix_noise.inputs["Factor"].default_value = 0.28
+    links.new(mix_grain.outputs["Result"], mix_noise.inputs["A"])
+    links.new(noise.outputs["Fac"], mix_noise.inputs["B"])
+    mix.inputs["A"].default_value = (0.12, 0.05, 0.02, 1)
+    mix.inputs["B"].default_value = (0.42, 0.22, 0.10, 1)
+    links.new(mix_noise.outputs["Result"], mix.inputs["Factor"])
     links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.38
     if "Coat Weight" in bsdf.inputs:
@@ -103,7 +123,7 @@ def _build_table(portrait):
     walnut = _walnut()
     width = 4.2 if portrait else 7.4
     depth = 8.6 if portrait else 5.4
-    rail = 0.42
+    rail = 0.42 if portrait else 0.62
 
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, -0.08))
     base = bpy.context.active_object
