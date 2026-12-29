@@ -56,8 +56,11 @@ class LampPalette {
       brightness: Brightness.light,
       scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: felt,
+        seedColor: walnut,
         brightness: Brightness.light,
+        primary: walnut,
+        secondary: gold,
+        tertiary: walnutLight,
         surface: cream,
       ),
       textTheme: text,

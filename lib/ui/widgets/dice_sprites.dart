@@ -23,6 +23,23 @@ class _DiceSpriteWarmupState extends State<DiceSpriteWarmup> {
   Widget build(BuildContext context) => widget.child;
 }
 
+/// Blender-rendered walnut cup. Rest plus pour tilts in assets/props/.
+class CupSprites {
+  CupSprites._();
+
+  static const rest = 'assets/props/cup_rest.webp';
+  static const pourCount = 7;
+
+  static String pour(int i) =>
+      'assets/props/cup_pour_${i.clamp(0, pourCount - 1).toString().padLeft(2, '0')}.webp';
+
+  static String forBeat(double t, {required bool pouring}) {
+    if (!pouring || t <= 0) return rest;
+    final i = (t.clamp(0.0, 1.0) * (pourCount - 1)).round();
+    return pour(i);
+  }
+}
+
 /// Blender-rendered ivory dice. Sprites live in assets/dice/.
 class DiceSprites {
   DiceSprites._();
@@ -91,9 +108,9 @@ class DieContactShadow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = (lift / 140).clamp(0.0, 1.0);
-    final alpha = (0.42 * (1 - t * 0.78)).clamp(0.07, 0.42);
-    final w = size * (0.62 + t * 0.38);
-    final h = w * 0.42;
+    final alpha = (0.22 * (1 - t * 0.72)).clamp(0.05, 0.22);
+    final w = size * (0.70 + t * 0.34);
+    final h = w * 0.38;
     return IgnorePointer(
       child: Container(
         width: w,
@@ -102,12 +119,11 @@ class DieContactShadow extends StatelessWidget {
           borderRadius: BorderRadius.circular(h),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: alpha),
-              blurRadius: 5 + t * 10,
-              spreadRadius: 0.4 + t * 1.6,
+              color: const Color(0xFF1A120C).withValues(alpha: alpha),
+              blurRadius: 12 + t * 16,
+              spreadRadius: 1.2 + t * 2.4,
             ),
           ],
-          color: Colors.black.withValues(alpha: alpha * 0.55),
         ),
       ),
     );

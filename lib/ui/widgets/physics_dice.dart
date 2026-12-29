@@ -78,7 +78,7 @@ class DicePourTable extends StatelessWidget {
     this.badIds = const {},
     this.asideIds = const {},
     this.cupSize = 78,
-    this.cupAsset = 'assets/props/dice_cup.png',
+    this.cupAsset = CupSprites.rest,
   });
 
   final List<TableDie> dice;
@@ -135,7 +135,7 @@ class DiceCup extends StatefulWidget {
     required this.pouring,
     this.width = 78,
     this.height = 78,
-    this.asset = 'assets/props/dice_cup.png',
+    this.asset = CupSprites.rest,
   });
 
   final int epoch;
@@ -191,24 +191,26 @@ class _DiceCupState extends State<DiceCup> with SingleTickerProviderStateMixin {
       animation: _beat,
       builder: (context, child) {
         final p = DicePourBeat.pose(_beat.value);
+        final pouring = widget.pouring || _beat.isAnimating;
         return Transform.translate(
           offset: Offset(p.dx, p.dy),
           child: Transform.rotate(
             angle: p.rot,
             alignment: const Alignment(0.76, 0.94),
-            child: child,
+            child: Image.asset(
+              pouring
+                  ? CupSprites.forBeat(_beat.value, pouring: true)
+                  : widget.asset,
+              key: const Key('dice-cup'),
+              width: widget.width,
+              height: widget.height,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
+            ),
           ),
         );
       },
-      child: Image.asset(
-        widget.asset,
-        key: const Key('dice-cup'),
-        width: widget.width,
-        height: widget.height,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.high,
-        gaplessPlayback: true,
-      ),
     );
   }
 }
@@ -229,7 +231,7 @@ class PhysicsDicePit extends StatefulWidget {
     this.pourFromCup = false,
     this.cupReserve = 0,
     this.cupSize = 78,
-    this.cupAsset = 'assets/props/dice_cup.png',
+    this.cupAsset = CupSprites.rest,
   });
 
   final List<TableDie> dice;
@@ -1000,9 +1002,9 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
         final ordered = [
           ..._bodies,
         ]..sort((a, b) => (a.p.dy - a.z * 0.25).compareTo(b.p.dy - b.z * 0.25));
-        final cupPose = DicePourBeat.pose(
-          (_tossAge / _pourSeconds).clamp(0.0, 1.0),
-        );
+        final cupT = (_tossAge / _pourSeconds).clamp(0.0, 1.0);
+        final cupPose = DicePourBeat.pose(cupT);
+        final cupPouring = widget.pourFromCup && _tossAge < _pourSeconds;
         final tumbling =
             widget.inFlight && _bodies.any((b) => b.released && !b.settled);
         return GestureDetector(
@@ -1033,7 +1035,7 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
                           angle: cupPose.rot,
                           alignment: const Alignment(0.76, 0.94),
                           child: Image.asset(
-                            widget.cupAsset,
+                            CupSprites.forBeat(cupT, pouring: cupPouring),
                             key: const Key('dice-cup'),
                             width: widget.cupSize,
                             height: widget.cupSize,
@@ -1241,9 +1243,12 @@ class TumblingDie extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Positioned(
-            top: size * 0.62 + (lift * 0.08).clamp(0.0, 18.0),
-            child: DieContactShadow(size: size, lift: lift),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Transform.translate(
+              offset: Offset(0, size * 0.08 + (lift * 0.06).clamp(0.0, 16.0)),
+              child: DieContactShadow(size: size, lift: lift),
+            ),
           ),
           die,
         ],
@@ -1580,9 +1585,12 @@ class IvoryDie extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Positioned(
-            top: size * 0.68,
-            child: DieContactShadow(size: size, lift: 0),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Transform.translate(
+              offset: Offset(0, size * 0.10),
+              child: DieContactShadow(size: size, lift: 0),
+            ),
           ),
           die,
         ],

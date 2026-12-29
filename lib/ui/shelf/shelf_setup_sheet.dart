@@ -34,6 +34,7 @@ class ShelfSetupSheet extends StatefulWidget {
 class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
   late int _seats;
   late Set<int> _lamps;
+  late List<TextEditingController> _names;
 
   @override
   void initState() {
@@ -42,6 +43,21 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
     final saved = widget.session.rulesForShelf(game.id);
     _seats = saved.seatCount.clamp(game.minSeats, game.maxSeats);
     _lamps = {for (var i = 1; i < _seats; i++) i};
+    final you = widget.session.profile.isComplete
+        ? widget.session.profile.name
+        : 'You';
+    _names = [
+      for (var i = 0; i < 8; i++)
+        TextEditingController(text: i == 0 ? you : ''),
+    ];
+  }
+
+  @override
+  void dispose() {
+    for (final c in _names) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   void _setSeats(int n) {
@@ -69,6 +85,7 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
       seats: _seats,
       mood: session.draft.aiTemper,
       lampSeats: _lamps,
+      seatNames: [for (var i = 0; i < _seats; i++) _names[i].text],
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -189,13 +206,17 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
                             children: [
                               const _Label('Seats'),
                               const Spacer(),
-                              Text(
-                                shelfSeatSummary(_seats, _lamps),
-                                style: const TextStyle(
-                                  fontFamily: 'Outfit',
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: ShelfColors.ink,
+                              Flexible(
+                                child: Text(
+                                  shelfSeatSummary(_seats, _lamps),
+                                  textAlign: TextAlign.right,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: 'Outfit',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: ShelfColors.ink,
+                                  ),
                                 ),
                               ),
                             ],
@@ -225,15 +246,65 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
+                          const _Label('Names'),
+                          const SizedBox(height: 8),
+                          for (var i = 0; i < _seats; i++)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: TextField(
+                                key: Key('shelf-name-$i'),
+                                controller: _names[i],
+                                enabled: i == 0 || !_lamps.contains(i),
+                                textInputAction: TextInputAction.next,
+                                style: const TextStyle(
+                                  fontFamily: 'Outfit',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: ShelfColors.ink,
+                                ),
+                                decoration: InputDecoration(
+                                  labelText: i == 0
+                                      ? 'Your name'
+                                      : (_lamps.contains(i)
+                                            ? 'Lamp'
+                                            : 'Seat ${i + 1}'),
+                                  filled: true,
+                                  fillColor: ShelfColors.paper,
+                                  isDense: true,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: ShelfColors.brass,
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFFD9C49C),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: ShelfColors.brass,
+                                      width: 1.6,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 8),
                           const _Label('AI mood'),
                           const SizedBox(height: 8),
                           Container(
+                            key: const Key('shelf-mood-bar'),
                             height: 52,
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE3D2B0),
+                              color: const Color(0xFF4A2E18),
                               borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: ShelfColors.brass),
                             ),
                             child: Row(
                               children: [
@@ -764,7 +835,7 @@ class _MoodChip extends StatelessWidget {
                 fontFamily: 'Outfit',
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: selected ? ShelfColors.ink : ShelfColors.inkSoft,
+                color: selected ? ShelfColors.ink : ShelfColors.ivory,
               ),
             ),
           ),

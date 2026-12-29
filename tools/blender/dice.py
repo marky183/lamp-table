@@ -105,13 +105,16 @@ def _pip_material():
     mat = bpy.data.materials.new("Pip")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (0.02, 0.012, 0.008, 1)
-    bsdf.inputs["Roughness"].default_value = 0.55
+    # Near-black walnut so a pip still reads at kept-row size.
+    bsdf.inputs["Base Color"].default_value = (0.008, 0.004, 0.003, 1)
+    bsdf.inputs["Roughness"].default_value = 0.78
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.18
     return mat
 
 
 def _pip_points(face):
-    o = 0.38
+    o = 0.40
     table = {
         1: [(0.0, 0.0)],
         2: [(-o, -o), (o, o)],
@@ -163,9 +166,13 @@ def _build_die():
             # Sit the cutter slightly outside the face so the hole reads as drilled.
             ox, oy, oz = loc
             length = math.sqrt(ox * ox + oy * oy + oz * oz) or 1.0
-            drilled = (ox + ox / length * 0.045, oy + oy / length * 0.045, oz + oz / length * 0.045)
+            drilled = (
+                ox + ox / length * 0.018,
+                oy + oy / length * 0.018,
+                oz + oz / length * 0.018,
+            )
             bpy.ops.mesh.primitive_uv_sphere_add(
-                radius=0.148, location=drilled, segments=18, ring_count=12
+                radius=0.188, location=drilled, segments=20, ring_count=14
             )
             cutter = bpy.context.active_object
             cutter.data.materials.append(pip_mat)
@@ -187,7 +194,25 @@ def _build_die():
     bpy.ops.object.modifier_apply(modifier="Pips")
     bpy.data.objects.remove(joined, do_unlink=True)
 
+    # Boolean leaves ivory walls. Seat a dark insert so the pit reads as ink.
+    for face in range(1, 7):
+        for loc in _face_pip_locations(face):
+            ox, oy, oz = loc
+            length = math.sqrt(ox * ox + oy * oy + oz * oz) or 1.0
+            inset = (
+                ox - ox / length * 0.055,
+                oy - oy / length * 0.055,
+                oz - oz / length * 0.055,
+            )
+            bpy.ops.mesh.primitive_uv_sphere_add(
+                radius=0.162, location=inset, segments=18, ring_count=12
+            )
+            pip = bpy.context.active_object
+            pip.data.materials.append(pip_mat)
+            pip.parent = die
+
     # Shade smooth on the rounded rim; keep faces readable.
+    bpy.context.view_layer.objects.active = die
     bpy.ops.object.shade_smooth()
     die.data.use_auto_smooth = True
     die.data.auto_smooth_angle = math.radians(40)
@@ -280,6 +305,8 @@ def _to_webp(png_path, webp_path):
         str(WEBP_QUALITY),
         "-compression_level",
         "6",
+        "-pix_fmt",
+        "yuva420p",
         webp_path,
     ]
     subprocess.check_call(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -296,9 +323,10 @@ def main():
 
     manifest = {"rest": {}, "kept": {}, "tumble": []}
     preview = os.environ.get("DICE_PREVIEW") == "1"
+    preview_faces = {1, 5, 6}
 
     for face, euler in FACE_EULER.items():
-        if preview and face != 1:
+        if preview and face not in preview_faces:
             continue
         rx, ry, rz = euler
         _set_euler(die, rx, ry, rz + REST_YAW)
@@ -315,7 +343,7 @@ def main():
         _to_webp(png, webp)
         manifest["kept"][str(face)] = f"assets/dice/kept_{face}.webp"
 
-    tumble_n = 2 if preview else TUMBLE_COUNT
+    tumble_n = 0 if preview else TUMBLE_COUNT
     for i in range(tumble_n):
         t = i / TUMBLE_COUNT
         rx = t * math.tau * 1.00

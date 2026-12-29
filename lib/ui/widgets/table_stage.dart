@@ -51,13 +51,20 @@ class TableStage extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: CustomPaint(
-            painter: _StagePainter(
-              round: round,
-              topHeavy: topHeavy,
-              emboss: emboss,
-              cupHolders: cupHolders && plaques.isNotEmpty && foot == null,
-              deepCrown: crown,
+          child: Image.asset(
+            MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height
+                ? 'assets/scenes/table_landscape.webp'
+                : 'assets/scenes/table_portrait.webp',
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (context, error, stack) => CustomPaint(
+              painter: _StagePainter(
+                round: round,
+                topHeavy: topHeavy,
+                emboss: emboss,
+                cupHolders: cupHolders && plaques.isNotEmpty && foot == null,
+                deepCrown: crown,
+              ),
             ),
           ),
         ),
@@ -588,15 +595,15 @@ class _TrayPainter extends CustomPainter {
     );
     canvas.drawOval(
       inner,
-      Looks.imageFill(Looks.felt, inner, fallback: NightPalette.feltDeep),
+      Looks.imageFill(Looks.felt, inner, fallback: const Color(0xFF2A5340)),
     );
     canvas.drawOval(
       inner,
       Paint()
         ..shader = Looks.radial(
-          inner.center.translate(-8, -10),
+          inner.center.translate(-10, -12),
           inner.width / 2,
-          [const Color(0x33000000), const Color(0x77000000)],
+          [const Color(0x22FFE2A8), const Color(0x33101814)],
         ),
     );
   }
@@ -612,7 +619,23 @@ class FeltBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _FeltFillPainter(), child: child);
+    final landscape =
+        MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          landscape
+              ? 'assets/scenes/table_landscape.webp'
+              : 'assets/scenes/table_portrait.webp',
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (context, error, stack) =>
+              CustomPaint(painter: _FeltFillPainter()),
+        ),
+        child,
+      ],
+    );
   }
 }
 

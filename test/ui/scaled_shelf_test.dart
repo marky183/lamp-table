@@ -310,6 +310,12 @@ void main() {
     expect(find.text('Steady'), findsOneWidget);
     expect(find.text('Sharp'), findsOneWidget);
     expect(find.text('AI seat'), findsWidgets);
+    final sheetList = find.descendant(
+      of: find.byKey(const Key('shelf-setup-sheet')),
+      matching: find.byType(ListView),
+    );
+    await tester.drag(sheetList, const Offset(0, -280));
+    await tester.pumpAndSettle();
     expect(find.textContaining('10,000 to win'), findsOneWidget);
     expect(find.textContaining('Sequence'), findsNothing);
 
@@ -379,8 +385,9 @@ void main() {
       of: find.byKey(const Key('shelf-setup-sheet')),
       matching: find.byType(ListView),
     );
-    await tester.drag(list, const Offset(0, -160));
+    await tester.drag(list, const Offset(0, -420));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('shelf-rules-edit')));
     await tester.tap(find.byKey(const Key('shelf-rules-edit')));
     await tester.pumpAndSettle();
     expect(session.surface, AppSurface.rules);

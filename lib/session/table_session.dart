@@ -952,7 +952,7 @@ class TableSession extends ChangeNotifier {
   );
 
   void setSeatName(int index, String name) {
-    if (rulesAreLocked) return;
+    // Names stay editable at setup even when a parked game locks the rules.
     if (index > 0 && _lampTyped.hasMatch(name.trim())) {
       if (!draft.seatIsAi(index)) {
         draft = draft.toggleChairAi(index);
@@ -1007,13 +1007,14 @@ class TableSession extends ChangeNotifier {
     required int seats,
     required AiTemper mood,
     required Set<int> lampSeats,
+    List<String>? seatNames,
   }) async {
     if (!satDown) {
       satDown = true;
       await store.saveSatDown(true);
     }
     if (gameId == 'go-fish') {
-      await _startShelfFish(seats, lampSeats);
+      await _startShelfFish(seats, lampSeats, seatNames: seatNames);
       return;
     }
     final n = seats.clamp(HouseRules.minPassSeats, HouseRules.maxPassSeats);
@@ -1047,13 +1048,23 @@ class TableSession extends ChangeNotifier {
     if (profile.isComplete) {
       rules = rules.withSeatName(0, profile.name);
     }
+    if (seatNames != null) {
+      for (var i = 0; i < seatNames.length && i < rules.seatCount; i++) {
+        final typed = seatNames[i].trim();
+        if (typed.isNotEmpty) rules = rules.withSeatName(i, typed);
+      }
+    }
     draft = rules;
     _persistDraft();
     await store.saveAiTemper(mood);
     await dealMeIn();
   }
 
-  Future<void> _startShelfFish(int seats, Set<int> lampSeats) async {
+  Future<void> _startShelfFish(
+    int seats,
+    Set<int> lampSeats, {
+    List<String>? seatNames,
+  }) async {
     final n = seats.clamp(fishMinSeats, fishMaxSeats);
     final lamps = lampSeats.where((i) => i > 0 && i < n).toList()..sort();
     final names = <String>[];
@@ -1062,9 +1073,14 @@ class TableSession extends ChangeNotifier {
     for (var i = 0; i < n; i++) {
       final lamp = lamps.contains(i);
       humans.add(!lamp);
+      final typed = seatNames != null && i < seatNames.length
+          ? seatNames[i].trim()
+          : '';
       if (lamp) {
         lampNo++;
         names.add(lamps.length == 1 ? 'Lamp' : 'Lamp $lampNo');
+      } else if (typed.isNotEmpty) {
+        names.add(typed);
       } else if (i == 0 && profile.isComplete) {
         names.add(profile.name);
       } else if (i == 0) {
@@ -2569,7 +2585,6 @@ class TableSession extends ChangeNotifier {
 
   /// Tap a remembered name onto the next chair that has not been typed.
   void fillNextSeatFromRoster(String name) {
-    if (rulesAreLocked) return;
     final sitting = [for (final n in draft.playerNames) n.trim().toLowerCase()];
     if (sitting.contains(name.trim().toLowerCase())) return;
     for (var i = 0; i < draft.seatCount; i++) {
@@ -2585,7 +2600,6 @@ class TableSession extends ChangeNotifier {
   }
 
   void assignRosterToSeat(int seat, String name) {
-    if (rulesAreLocked) return;
     setSeatName(seat, name);
   }
 

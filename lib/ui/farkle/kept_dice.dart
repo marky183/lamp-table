@@ -238,9 +238,12 @@ class _KeptDie extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Positioned(
-            top: size * 0.68,
-            child: DieContactShadow(size: size, lift: 0),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Transform.translate(
+              offset: Offset(0, size * 0.10),
+              child: DieContactShadow(size: size, lift: 0),
+            ),
           ),
           DieSprite(
             asset: DiceSprites.kept(face),

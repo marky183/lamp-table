@@ -331,29 +331,24 @@ class _ScorecardPageState extends State<ScorecardPage> {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        height: 56,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          children: [
-                            for (final n in const [
-                              50,
-                              100,
-                              300,
-                              500,
-                              1000,
-                              1500,
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
+                      Row(
+                        key: const Key('scorecard-chips'),
+                        children: [
+                          for (final n in const [50, 100, 300, 500, 1000, 1500])
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: n == 1500 ? 0 : 4,
+                                ),
                                 child: _ScoreChip(
                                   key: Key('scorecard-tap-$n'),
                                   label: ScoreCopy.comma(n),
                                   onTap: () => _addChip(n),
+                                  wide: true,
                                 ),
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 10),
                       Row(
@@ -436,41 +431,50 @@ class _ScorecardPageState extends State<ScorecardPage> {
             ),
             Positioned(
               left: 8,
-              top: pad.top + 6,
-              child: WayfindPlaque(
-                key: const Key('leave-table'),
-                label: 'LEAVE',
-                mark: RailMark.leave,
-                onTap: session.goBack,
-              ),
-            ),
-            Positioned(
               right: 8,
               top: pad.top + 6,
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                key: const Key('scorecard-rail'),
                 children: [
+                  WayfindPlaque(
+                    key: const Key('leave-table'),
+                    label: 'LEAVE',
+                    mark: RailMark.leave,
+                    onTap: session.goBack,
+                  ),
+                  const SizedBox(width: 8),
                   TableChrome(session: session),
-                  const SizedBox(width: 8),
-                  WayfindPlaque(
-                    key: const Key('help-plaque'),
-                    label: 'HELP',
-                    mark: RailMark.help,
-                    onTap: session.openHelp,
-                  ),
-                  const SizedBox(width: 8),
-                  WayfindPlaque(
-                    key: const Key('hall-play'),
-                    label: 'HALL',
-                    mark: RailMark.hall,
-                    onTap: session.openHall,
-                  ),
-                  const SizedBox(width: 8),
-                  WayfindPlaque(
-                    key: const Key('needle-plaque'),
-                    label: 'NEEDLE',
-                    mark: RailMark.score,
-                    onTap: session.toggleNeedle,
+                  const Spacer(),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          WayfindPlaque(
+                            key: const Key('help-plaque'),
+                            label: 'HELP',
+                            mark: RailMark.help,
+                            onTap: session.openHelp,
+                          ),
+                          const SizedBox(width: 6),
+                          WayfindPlaque(
+                            key: const Key('hall-play'),
+                            label: 'HALL',
+                            mark: RailMark.hall,
+                            onTap: session.openHall,
+                          ),
+                          const SizedBox(width: 6),
+                          WayfindPlaque(
+                            key: const Key('needle-plaque'),
+                            label: 'NEEDLE',
+                            mark: RailMark.score,
+                            onTap: session.toggleNeedle,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -524,11 +528,14 @@ class _ScoreChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
           child: Container(
             width: wide ? double.infinity : null,
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: wide ? 2 : 14,
+              vertical: wide ? 10 : 12,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -539,7 +546,11 @@ class _ScoreChip extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: NightPalette.inkOnCream(size: 16, weight: FontWeight.w700),
+              maxLines: 1,
+              style: NightPalette.inkOnCream(
+                size: wide ? 13 : 16,
+                weight: FontWeight.w700,
+              ),
             ),
           ),
         ),

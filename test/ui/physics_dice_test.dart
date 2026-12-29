@@ -73,18 +73,14 @@ void main() {
 
   testWidgets('pour settles to ivory faces when flight ends', (tester) async {
     final dice = List.generate(6, (i) => TableDie(id: i, face: i + 1));
-    await tester.pumpWidget(
-      _pit(dice, inFlight: true, epoch: 1),
-    );
+    await tester.pumpWidget(_pit(dice, inFlight: true, epoch: 1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
     await tester.pump(const Duration(milliseconds: 380));
     expect(find.byType(TumblingDie), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(
-      _pit(dice, inFlight: false, epoch: 1),
-    );
+    await tester.pumpWidget(_pit(dice, inFlight: false, epoch: 1));
     await tester.pump();
     expect(find.byType(IvoryDie), findsNWidgets(6));
     expect(tester.takeException(), isNull);
@@ -99,24 +95,18 @@ void main() {
       TableDie(id: 4, face: 4),
       TableDie(id: 5, face: 6),
     ];
-    await tester.pumpWidget(
-      _pit(dice, inFlight: false, epoch: 0),
-    );
+    await tester.pumpWidget(_pit(dice, inFlight: false, epoch: 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.byType(IvoryDie), findsNWidgets(6));
 
-    await tester.pumpWidget(
-      _pit(dice, inFlight: true, epoch: 2),
-    );
+    await tester.pumpWidget(_pit(dice, inFlight: true, epoch: 2));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(find.byType(IvoryDie), findsAtLeast(2));
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(
-      _pit(dice, inFlight: false, epoch: 2),
-    );
+    await tester.pumpWidget(_pit(dice, inFlight: false, epoch: 2));
     await tester.pump();
     expect(find.byType(IvoryDie), findsNWidgets(6));
   });
@@ -157,7 +147,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 40));
     await tester.pump(const Duration(milliseconds: 380));
     expect(find.byType(TumblingDie), findsWidgets);
-    for (final die in tester.widgetList<TumblingDie>(find.byType(TumblingDie))) {
+    for (final die in tester.widgetList<TumblingDie>(
+      find.byType(TumblingDie),
+    )) {
       expect(die.hint, isFalse);
     }
     expect(tester.takeException(), isNull);
@@ -231,8 +223,8 @@ void main() {
     expect(tapped, [0, 1]);
   });
 
-  test('dice cup PNG is a cutout with transparent corners', () async {
-    final data = await rootBundle.load('assets/props/dice_cup.png');
+  test('dice cup WebP is a cutout with transparent corners', () async {
+    final data = await rootBundle.load('assets/props/cup_rest.webp');
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
     final frame = await codec.getNextFrame();
     final img = frame.image;
