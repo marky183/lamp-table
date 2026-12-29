@@ -27,6 +27,7 @@ flutter:
     - assets/textures/
     - assets/scenes/
     - assets/props/
+    - assets/dice/
     - assets/audio/music/
     - assets/audio/sfx/
   fonts:

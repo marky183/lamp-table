@@ -18,14 +18,14 @@ void main() {
     final roster = PlayerRoster()
       ..remember('Blair')
       ..remember('Alex');
-    expect(roster.remember('mara').id, 'mara');
+    expect(roster.remember('blair').id, 'blair');
     expect(roster.players, hasLength(2));
     await store.saveRoster(roster);
 
     final again = TableStore();
     await again.init();
     final loaded = again.loadRoster();
-    expect(loaded.byId('mara')?.name, 'Blair');
+    expect(loaded.byId('blair')?.name, 'Blair');
     expect(loaded.recent.map((p) => p.name), containsAll(['Blair', 'Alex']));
   });
 
@@ -69,11 +69,11 @@ void main() {
       roster: roster,
       matchId: 'dice-1',
     );
-    expect(book.chair('mara', 'Blair').wins, 1);
-    expect(book.chair('mara', 'Blair').games, 1);
-    expect(book.chair('mara', 'Blair').farkles, 2);
-    expect(book.chair('mara', 'Blair').bestBank, 700);
-    expect(book.chair('mara', 'Blair').bestComeback, 400);
+    expect(book.chair('blair', 'Blair').wins, 1);
+    expect(book.chair('blair', 'Blair').games, 1);
+    expect(book.chair('blair', 'Blair').farkles, 2);
+    expect(book.chair('blair', 'Blair').bestBank, 700);
+    expect(book.chair('blair', 'Blair').bestComeback, 400);
     expect(book.chair('alex', 'Alex').wins, 0);
     expect(book.tableGames, 1);
     expect(book.avgFarklesPerGame, 3);
@@ -97,10 +97,10 @@ void main() {
       roster: roster,
       matchId: 'card-1',
     );
-    expect(book.chair('mara', 'Blair').wins, 2);
-    expect(book.chair('mara', 'Blair').bestBank, 800);
+    expect(book.chair('blair', 'Blair').wins, 2);
+    expect(book.chair('blair', 'Blair').bestBank, 800);
     expect(book.chair('sam', 'Sam').games, 1);
-    expect(book.chair('mara', 'Blair').lastMatch?.scorecard, isTrue);
+    expect(book.chair('blair', 'Blair').lastMatch?.scorecard, isTrue);
   });
 
   test('career round-trips through the table store', () async {
@@ -110,13 +110,13 @@ void main() {
     final book = CareerBook()
       ..tableGames = 2
       ..tableFarkles = 5
-      ..chair('mara', 'Blair').wins = 2
-      ..chair('mara', 'Blair').games = 2;
+      ..chair('blair', 'Blair').wins = 2
+      ..chair('blair', 'Blair').games = 2;
     await store.saveCareer(book);
     final again = TableStore();
     await again.init();
     final loaded = again.loadCareer();
-    expect(loaded.chair('mara', 'Blair').wins, 2);
+    expect(loaded.chair('blair', 'Blair').wins, 2);
     expect(loaded.tableGames, 2);
   });
 }

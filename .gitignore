@@ -1,6 +1,9 @@
 # Agent scratch
 /agent-tools/
 
+# Blender intermediate PNGs; WebP sprites in assets/dice are committed.
+/tools/blender/out/
+
 # Miscellaneous
 *.class
 *.log

@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../audio/table_audio.dart';
 import '../../engine/match.dart';
+import 'dice_sprites.dart';
 
 /// Shared pour beat: asymmetric shake → lip-pivot tip → recover.
 ///
@@ -1066,8 +1067,8 @@ class _PhysicsDicePitState extends State<PhysicsDicePit>
 
   Widget _dieWidget(_Body b) {
     final speed = b.v.distance + b.vz.abs() * 0.4;
-    final blur = (!b.settled && speed > 580)
-        ? (speed / 1200).clamp(0.0, 0.95)
+    final blur = (!b.settled && speed > 780)
+        ? ((speed - 780) / 1800).clamp(0.0, 0.45)
         : 0.0;
     final heading = b.v.direction;
     final bad = widget.badIds.contains(b.id);
@@ -1216,22 +1217,23 @@ class TumblingDie extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget die = CustomPaint(
-      size: Size(size, size),
-      painter: TumblingCubePainter(
-        rx: rx,
-        ry: ry,
-        rz: rz,
-        held: held,
-        hint: hint,
-        bad: bad,
-      ),
+    final frame = DiceSprites.nearestTumble(rx, ry, rz);
+    Widget die = DieSprite(
+      asset: DiceSprites.tumble(frame),
+      size: size,
+      held: held,
+      hint: hint,
+      bad: bad,
     );
-    final shadowAlpha = (0.38 * (1 - (lift / 140).clamp(0.0, 0.82))).clamp(
-      0.06,
-      0.38,
-    );
-    final shadow = size * (0.34 + (lift / 220).clamp(0.0, 0.22));
+    if (blur > 0.4) {
+      die = ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(
+          sigmaX: blur * 1.1,
+          sigmaY: blur * 1.1,
+        ),
+        child: die,
+      );
+    }
     return SizedBox(
       width: size,
       height: size,
@@ -1241,16 +1243,7 @@ class TumblingDie extends StatelessWidget {
         children: [
           Positioned(
             top: size * 0.62 + (lift * 0.08).clamp(0.0, 18.0),
-            child: IgnorePointer(
-              child: Container(
-                width: shadow,
-                height: shadow * 0.92,
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: shadowAlpha),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
+            child: DieContactShadow(size: size, lift: lift),
           ),
           die,
         ],
@@ -1518,12 +1511,14 @@ class IvoryDie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final halo = hint || bad;
-    Widget die = Transform.rotate(
+    Widget die = DieSprite(
+      asset: DiceSprites.rest(face),
+      size: size,
+      held: held,
+      hint: hint,
+      bad: bad,
+      glow: glow,
       angle: angle,
-      child: CustomPaint(
-        size: Size(size, size),
-        painter: IvoryDiePainter(face: face, held: held, hint: hint, bad: bad),
-      ),
     );
     if (hint && glow > 0.02) {
       die = DecoratedBox(
@@ -1578,11 +1573,26 @@ class IvoryDie extends StatelessWidget {
         child: die,
       );
     }
-    if (!halo) return die;
+    final body = SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            top: size * 0.68,
+            child: DieContactShadow(size: size, lift: 0),
+          ),
+          die,
+        ],
+      ),
+    );
+    if (!halo) return body;
     return SizedBox(
       width: size + 16,
       height: size + 16,
-      child: Center(child: die),
+      child: Center(child: body),
     );
   }
 }

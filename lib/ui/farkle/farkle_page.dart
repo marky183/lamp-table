@@ -6,6 +6,7 @@ import '../../session/table_session.dart';
 import '../../theme/looks.dart';
 import '../coach/sit_down_coach.dart';
 import '../help/help_sheet.dart';
+import '../widgets/dice_sprites.dart';
 import '../widgets/physics_dice.dart';
 import '../widgets/plaques.dart';
 import '../widgets/shake_listener.dart';
@@ -109,199 +110,204 @@ class FarklePage extends StatelessWidget {
       ),
     );
 
-    return ShakeListener(
-      enabled: match.canRoll && canAct && match.phase != TurnPhase.handingOff,
-      onShake: session.roll,
-      child: RoomAtmosphere(
-        landscape: landscape,
-        dim: session.lampDim,
-        child: Stack(
-          children: [
-            Positioned(
-              right: 8,
-              top: pad.top + 4,
-              child: TableChrome(session: session),
-            ),
-            Positioned(
-              left: 0,
-              top: size.height * (landscape ? 0.04 : 0.06),
-              width: landscape ? size.width * 0.36 : size.width * 0.42,
-              height: landscape ? size.height * 0.28 : size.height * 0.16,
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: session.toggleNeedle,
+    return DiceSpriteWarmup(
+      child: ShakeListener(
+        enabled: match.canRoll && canAct && match.phase != TurnPhase.handingOff,
+        onShake: session.roll,
+        child: RoomAtmosphere(
+          landscape: landscape,
+          dim: session.lampDim,
+          child: Stack(
+            children: [
+              Positioned(
+                right: 8,
+                top: pad.top + 4,
+                child: TableChrome(session: session),
               ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  landscape ? 16 : 8,
-                  phone ? 4 : (landscape ? 4 : 8),
-                  landscape ? 16 : 8,
-                  (phone
-                      ? (pad.bottom < 16 ? 16.0 : pad.bottom) + 10
-                      : (pad.bottom < 8 ? 8.0 : pad.bottom) + 8),
+              Positioned(
+                left: 0,
+                top: size.height * (landscape ? 0.04 : 0.06),
+                width: landscape ? size.width * 0.36 : size.width * 0.42,
+                height: landscape ? size.height * 0.28 : size.height * 0.16,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: session.toggleNeedle,
                 ),
-                child: landscape
-                    ? Column(
-                        children: [
-                          const Expanded(flex: 32, child: SizedBox.expand()),
-                          Expanded(flex: 68, child: table),
-                        ],
-                      )
-                    : table,
               ),
-            ),
-            if (session.scorePadOpen)
-              Positioned.fill(child: ScorePadSheet(session: session)),
-            if (match.phase == TurnPhase.handingOff && !session.onlineAsync)
-              Positioned.fill(
-                child: _HandoffBeat(
-                  name: session.labelFor(match.actor),
-                  onTap: session.acknowledgeHandoff,
-                  pads: match.players.length >= 5
-                      ? _RaceAndStands(
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    landscape ? 16 : 8,
+                    phone ? 4 : (landscape ? 4 : 8),
+                    landscape ? 16 : 8,
+                    (phone
+                        ? (pad.bottom < 16 ? 16.0 : pad.bottom) + 10
+                        : (pad.bottom < 8 ? 8.0 : pad.bottom) + 8),
+                  ),
+                  child: landscape
+                      ? Column(
+                          children: [
+                            const Expanded(flex: 32, child: SizedBox.expand()),
+                            Expanded(flex: 68, child: table),
+                          ],
+                        )
+                      : table,
+                ),
+              ),
+              if (session.scorePadOpen)
+                Positioned.fill(child: ScorePadSheet(session: session)),
+              if (match.phase == TurnPhase.handingOff && !session.onlineAsync)
+                Positioned.fill(
+                  child: _HandoffBeat(
+                    name: session.labelFor(match.actor),
+                    onTap: session.acknowledgeHandoff,
+                    pads: match.players.length >= 5
+                        ? _RaceAndStands(
+                            session: session,
+                            match: match,
+                            phone: phone,
+                            onCurtain: true,
+                          )
+                        : null,
+                  ),
+                ),
+              if (session.waitingForOtherChair &&
+                  match.phase != TurnPhase.gameOver &&
+                  !session.diceInFlight)
+                Positioned.fill(
+                  child: _EmptyChair(
+                    session: session,
+                    name: session.labelFor(match.actor),
+                    empty:
+                        session.friendTable?.claimForPlayer(match.actor.id) ==
+                        null,
+                    code: session.friendTable?.code ?? '',
+                  ),
+                ),
+              if (match.phase == TurnPhase.gameOver)
+                Positioned.fill(
+                  child: _GameOver(session: session, match: match),
+                ),
+              if (match.phase == TurnPhase.farkled && !session.diceInFlight)
+                Positioned.fill(
+                  child: match.actor.isAi
+                      ? _AiFarkleBeat(
                           session: session,
                           match: match,
-                          phone: phone,
-                          onCurtain: true,
+                          pads: match.players.length >= 5
+                              ? _RaceAndStands(
+                                  session: session,
+                                  match: match,
+                                  phone: phone,
+                                  onCurtain: true,
+                                )
+                              : null,
                         )
-                      : null,
+                      : _CardOverlay(
+                          title: match.sixDieFarkle
+                              ? 'Six-die Farkle'
+                              : 'Farkle',
+                          body: match.sixDieFarkle
+                              ? 'A six-die Farkle — the rarest of all Farkles!'
+                              : (match.farkleNote ?? 'The turn is gone.'),
+                          action: session.handoffPrompt,
+                          onTap: session.acknowledgeFarkle,
+                          useHandOff: true,
+                          extra:
+                              session.tableTalkEnabled &&
+                                  session.canReactAtTable
+                              ? GoldPill(
+                                  key: const Key('farkle-talk'),
+                                  label: 'Say something',
+                                  selected: false,
+                                  onTap: session.openTalkPad,
+                                )
+                              : null,
+                        ),
                 ),
-              ),
-            if (session.waitingForOtherChair &&
-                match.phase != TurnPhase.gameOver &&
-                !session.diceInFlight)
-              Positioned.fill(
-                child: _EmptyChair(
-                  session: session,
-                  name: session.labelFor(match.actor),
-                  empty:
-                      session.friendTable?.claimForPlayer(match.actor.id) ==
-                      null,
-                  code: session.friendTable?.code ?? '',
-                ),
-              ),
-            if (match.phase == TurnPhase.gameOver)
-              Positioned.fill(
-                child: _GameOver(session: session, match: match),
-              ),
-            if (match.phase == TurnPhase.farkled && !session.diceInFlight)
-              Positioned.fill(
-                child: match.actor.isAi
-                    ? _AiFarkleBeat(
-                        session: session,
-                        match: match,
-                        pads: match.players.length >= 5
-                            ? _RaceAndStands(
-                                session: session,
-                                match: match,
-                                phone: phone,
-                                onCurtain: true,
-                              )
-                            : null,
-                      )
-                    : _CardOverlay(
-                        title: match.sixDieFarkle ? 'Six-die Farkle' : 'Farkle',
-                        body: match.sixDieFarkle
-                            ? 'A six-die Farkle — the rarest of all Farkles!'
-                            : (match.farkleNote ?? 'The turn is gone.'),
-                        action: session.handoffPrompt,
-                        onTap: session.acknowledgeFarkle,
-                        useHandOff: true,
-                        extra:
-                            session.tableTalkEnabled && session.canReactAtTable
-                            ? GoldPill(
-                                key: const Key('farkle-talk'),
-                                label: 'Say something',
-                                selected: false,
-                                onTap: session.openTalkPad,
-                              )
-                            : null,
-                      ),
-              ),
-            if (session.isOnlineMatch &&
-                session.airplaneMode &&
-                !session.waitingForOtherChair)
-              Positioned.fill(
-                child: _CardOverlay(
-                  title: 'No connection',
-                  body: 'Friend async is paused. You vs Lamp and pass-and-play still work from the tray.',
-                  action: 'Put the tray down',
-                  onTap: session.putTheTrayDown,
-                ),
-              ),
-            if (session.talkPadOpen)
-              Positioned.fill(child: TableTalkSheet(session: session)),
-            Positioned(
-              left: landscape ? 16 : 8,
-              top: pad.top + (landscape ? 4 : 6),
-              child: WayfindPlaque(
-                key: session.scorePadOpen || session.talkPadOpen
-                    ? const Key('back-table')
-                    : const Key('leave-table'),
-                label: session.scorePadOpen || session.talkPadOpen
-                    ? 'BACK'
-                    : 'LEAVE',
-                mark: session.scorePadOpen || session.talkPadOpen
-                    ? RailMark.back
-                    : RailMark.leave,
-                onTap: session.goBack,
-              ),
-            ),
-            Positioned(
-              right: landscape ? 16 : 8,
-              top: pad.top + (landscape ? 4 : 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (session.tableTalkEnabled) ...[
-                    WayfindPlaque(
-                      key: const Key('talk-plaque'),
-                      label: 'TALK',
-                      mark: RailMark.talk,
-                      onTap: session.openTalkPad,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  if (!session.diceInFlight) ...[
-                    WayfindPlaque(
-                      key: const Key('help-plaque'),
-                      label: 'HELP',
-                      mark: RailMark.help,
-                      onTap: session.openHelp,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  WayfindPlaque(
-                    key: const Key('score-plaque'),
-                    label: 'SCORE',
-                    mark: RailMark.score,
-                    onTap: session.openScorePad,
+              if (session.isOnlineMatch &&
+                  session.airplaneMode &&
+                  !session.waitingForOtherChair)
+                Positioned.fill(
+                  child: _CardOverlay(
+                    title: 'No connection',
+                    body: 'Friend async is paused. You vs Lamp and pass-and-play still work from the tray.',
+                    action: 'Put the tray down',
+                    onTap: session.putTheTrayDown,
                   ),
-                ],
-              ),
-            ),
-            if (session.leavingConfirm)
-              Positioned.fill(
-                child: LeaveTableConfirm(
-                  onStay: session.cancelLeave,
-                  onPark: session.putTheTrayDown,
-                  onLeave: session.confirmLeave,
-                  note: session.nightNote,
+                ),
+              if (session.talkPadOpen)
+                Positioned.fill(child: TableTalkSheet(session: session)),
+              Positioned(
+                left: landscape ? 16 : 8,
+                top: pad.top + (landscape ? 4 : 6),
+                child: WayfindPlaque(
+                  key: session.scorePadOpen || session.talkPadOpen
+                      ? const Key('back-table')
+                      : const Key('leave-table'),
+                  label: session.scorePadOpen || session.talkPadOpen
+                      ? 'BACK'
+                      : 'LEAVE',
+                  mark: session.scorePadOpen || session.talkPadOpen
+                      ? RailMark.back
+                      : RailMark.leave,
+                  onTap: session.goBack,
                 ),
               ),
-            if (session.helpOpen)
-              Positioned.fill(child: HelpSheet(session: session)),
-            if (session.coachVisible)
               Positioned(
-                left: phone ? 10 : 16,
-                right: phone ? 10 : 16,
-                bottom: pad.bottom + actionH + (phone ? 14 : 18),
-                child: SitDownCoach(session: session),
+                right: landscape ? 16 : 8,
+                top: pad.top + (landscape ? 4 : 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (session.tableTalkEnabled) ...[
+                      WayfindPlaque(
+                        key: const Key('talk-plaque'),
+                        label: 'TALK',
+                        mark: RailMark.talk,
+                        onTap: session.openTalkPad,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    if (!session.diceInFlight) ...[
+                      WayfindPlaque(
+                        key: const Key('help-plaque'),
+                        label: 'HELP',
+                        mark: RailMark.help,
+                        onTap: session.openHelp,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    WayfindPlaque(
+                      key: const Key('score-plaque'),
+                      label: 'SCORE',
+                      mark: RailMark.score,
+                      onTap: session.openScorePad,
+                    ),
+                  ],
+                ),
               ),
-          ],
+              if (session.leavingConfirm)
+                Positioned.fill(
+                  child: LeaveTableConfirm(
+                    onStay: session.cancelLeave,
+                    onPark: session.putTheTrayDown,
+                    onLeave: session.confirmLeave,
+                    note: session.nightNote,
+                  ),
+                ),
+              if (session.helpOpen)
+                Positioned.fill(child: HelpSheet(session: session)),
+              if (session.coachVisible)
+                Positioned(
+                  left: phone ? 10 : 16,
+                  right: phone ? 10 : 16,
+                  bottom: pad.bottom + actionH + (phone ? 14 : 18),
+                  child: SitDownCoach(session: session),
+                ),
+            ],
+          ),
         ),
       ),
     );

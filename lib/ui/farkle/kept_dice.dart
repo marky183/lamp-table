@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../engine/match.dart';
 import '../../engine/score_copy.dart';
 import '../../theme/looks.dart';
-import '../widgets/physics_dice.dart';
+import '../widgets/dice_sprites.dart';
 import '../widgets/plaques.dart';
 
 /// Dice the current chair is keeping this turn: live holds plus locked dice
@@ -112,7 +112,7 @@ class KeptDiceRow extends StatelessWidget {
     final kept = keptDiceOf(match);
     if (kept.isEmpty) return const SizedBox.shrink();
     final groups = groupKeptDice(kept, match);
-    final dieSize = dense ? 28.0 : (compact ? 34.0 : 40.0);
+    final dieSize = dense ? 36.0 : (compact ? 44.0 : 50.0);
     final score = keptTurnScore(match);
     final reduce = MediaQuery.disableAnimationsOf(context);
 
@@ -231,14 +231,26 @@ class _KeptDie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final face = die.face ?? 1;
-    Widget child = IvoryDie(
-      face: face,
-      held: !bad,
-      bad: bad,
-      hint: false,
-      angle: 0.04 * ((die.id % 5) - 2),
-      blur: 0,
-      size: size,
+    Widget child = SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            top: size * 0.68,
+            child: DieContactShadow(size: size, lift: 0),
+          ),
+          DieSprite(
+            asset: DiceSprites.kept(face),
+            size: size,
+            held: !bad,
+            bad: bad,
+            angle: 0.04 * ((die.id % 5) - 2),
+          ),
+        ],
+      ),
     );
     if (!reduceMotion) {
       child = TweenAnimationBuilder<double>(

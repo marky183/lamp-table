@@ -130,8 +130,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byKey(const Key('setup-roster-mara')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('setup-roster-mara')));
+    expect(find.byKey(const Key('setup-roster-blair')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('setup-roster-blair')));
     await tester.pump();
     expect(session.draft.seatNames[0], 'Blair');
   });
@@ -147,7 +147,7 @@ void main() {
     await session.postScorecard(10000);
     await session.skipScorecardSeat();
     expect(session.scorecard!.isOver, isTrue);
-    expect(session.career.chair('mara', 'Blair').wins, 1);
+    expect(session.career.chair('blair', 'Blair').wins, 1);
     session.surface = AppSurface.hall;
     await tester.pumpWidget(MaterialApp(home: HallPage(session: session)));
     await tester.pump();

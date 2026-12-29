@@ -116,10 +116,7 @@ void main() {
     expect(shelfDaypart(DateTime(2026, 1, 1, 14)), 'afternoon');
     expect(shelfDaypart(DateTime(2026, 1, 1, 21)), 'evening');
     expect(shelfDaypart(DateTime(2026, 1, 1, 2)), 'evening');
-    expect(
-      shelfGreeting(DateTime(2026, 1, 1, 9), 'Ada'),
-      'Good morning, Ada.',
-    );
+    expect(shelfGreeting(DateTime(2026, 1, 1, 9), 'Ada'), 'Good morning, Ada.');
     expect(
       shelfGreeting(DateTime(2026, 1, 1, 14), 'Ada'),
       'Good afternoon, Ada.',
@@ -305,7 +302,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('shelf-seat-0')),
-        matching: find.text('M'),
+        matching: find.text('A'),
       ),
       findsOneWidget,
     );
