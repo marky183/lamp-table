@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../audio/table_audio.dart';
 import '../../session/table_session.dart';
 import '../help/help_sheet.dart';
 import 'shelf_art.dart';
@@ -1014,7 +1015,12 @@ class _More extends StatelessWidget {
               return _Tile(
                 entry: entry,
                 showPin: pinnedHere && entry.live,
-                onTap: entry.live && !entry.sample ? () => onOpen(entry) : null,
+                onTap: entry.live && !entry.sample
+                    ? () {
+                        TableAudio.instance.cue(TableSfx.shelfTap);
+                        onOpen(entry);
+                      }
+                    : null,
               );
             },
           ),

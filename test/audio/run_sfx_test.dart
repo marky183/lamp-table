@@ -24,6 +24,14 @@ void main() {
       'assets/audio/sfx/book_1.ogg',
       'assets/audio/sfx/tap_1.ogg',
       'assets/audio/music/parlor.ogg',
+      'assets/audio/music/sunday.ogg',
+      'assets/audio/music/kitchen.ogg',
+      'assets/audio/music/lowlight.ogg',
+      'assets/audio/sfx/cup_1.ogg',
+      'assets/audio/sfx/deal_1.ogg',
+      'assets/audio/sfx/flip_1.ogg',
+      'assets/audio/sfx/draw_1.ogg',
+      'assets/audio/sfx/shelf_1.ogg',
     ];
     for (final path in files) {
       final f = File(path);

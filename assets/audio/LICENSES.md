@@ -12,6 +12,9 @@ two seconds into the opening, then is loudness-normalized and re-encoded.
 | Shipped file | Source | Author | License | Edits |
 | --- | --- | --- | --- | --- |
 | `music/parlor.ogg` | https://opengameart.org/content/jazz-1 (`jazz.ogg`, stored as `jazz_2.ogg`) | Spring Spring (Julie Damsgaard) | CC0, stated on the OpenGameArt page | 2 s end-to-start crossfade, loudness normalize, Vorbis |
+| `music/sunday.ogg` | https://opengameart.org/content/smol-jazzy-beat (`jazzy beat_master.ogg`) | Spring Spring (Julie Damsgaard) | CC0, stated on the OpenGameArt page | 26 s excerpt, 2 s loop crossfade, quieter normalize, Vorbis |
+| `music/kitchen.ogg` | https://opengameart.org/content/slow-piano-intermission (`slow piano intermission.ogg`) | Spring Spring (Julie Damsgaard) | CC0, stated on the OpenGameArt page | 26 s excerpt, 2 s loop crossfade, quieter normalize, Vorbis |
+| `music/lowlight.ogg` | https://opengameart.org/content/coffee-house-bump (`little_cafe.wav`) | OatCog | CC0, stated on the OpenGameArt page | 26 s excerpt, 2 s loop crossfade, quieter normalize, Vorbis |
 
 ## Effects
 
@@ -79,6 +82,25 @@ The zip `License.txt` says Creative Commons Zero, CC0.
 Source: https://opengameart.org/content/interface-sounds
 Author: Kenney. License: CC0, stated in the zip `License.txt`.
 Same trim, normalize, and Vorbis edits as the other effects.
+
+New cues in this pass:
+
+| Shipped file | Source | Author | License |
+| --- | --- | --- | --- |
+| `sfx/cup_1.ogg` | https://opengameart.org/content/scorchers-foley-sounds (`shaking_cup_short.wav`) | scorcher24 | CC0 |
+| `sfx/cup_2.ogg` | same pack, `shaking_cup_long.wav` | scorcher24 | CC0 |
+| `sfx/deal_1.ogg` | Kenney Casino Audio, `Audio/card-place-2.ogg` | Kenney | CC0 |
+| `sfx/deal_2.ogg` | Kenney Casino Audio, `Audio/card-place-3.ogg` | Kenney | CC0 |
+| `sfx/deal_3.ogg` | Kenney Casino Audio, `Audio/card-place-4.ogg` | Kenney | CC0 |
+| `sfx/flip_1.ogg` | Kenney Casino Audio, `Audio/card-slide-3.ogg` | Kenney | CC0 |
+| `sfx/flip_2.ogg` | Kenney Casino Audio, `Audio/card-slide-6.ogg` | Kenney | CC0 |
+| `sfx/draw_1.ogg` | Scorchers Foley, `paper_rustling.wav`, first 0.9 s | scorcher24 | CC0 |
+| `sfx/draw_2.ogg` | Kenney Casino Audio, `Audio/card-shove-4.ogg` | Kenney | CC0 |
+| `sfx/shelf_1.ogg` | Kenney Interface Sounds, `Audio/click_001.ogg` | Kenney | CC0 |
+| `sfx/shelf_2.ogg` | Kenney Interface Sounds, `Audio/click_002.ogg` | Kenney | CC0 |
+| `sfx/shelf_3.ogg` | Kenney Interface Sounds, `Audio/click_004.ogg` | Kenney | CC0 |
+
+Casino and interface pages: https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips and https://opengameart.org/content/interface-sounds. Same trim, mono, normalize, and Vorbis edits.
 
 The previous pack was generated in this repo by `tool/gen_table_audio.py` and
 has been removed.

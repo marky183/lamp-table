@@ -683,6 +683,7 @@ class TableSession extends ChangeNotifier {
       seated[0] = profile.name;
     }
     fish = FishMatch.newGame(names: seated, humans: humans);
+    TableAudio.instance.cue(TableSfx.cardDeal);
     foreground = 'go-fish';
     surface = AppSurface.play;
     scorePadOpen = false;

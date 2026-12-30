@@ -25,6 +25,10 @@ enum TableSfx {
   deadTrade,
   book,
   tap,
+  cardDeal,
+  cardFlip,
+  pondDraw,
+  shelfTap,
 }
 
 enum TableHeat { slog, mid, heater, late }
@@ -80,10 +84,8 @@ class TableAudio {
   TableHeat _heat = TableHeat.mid;
 
   static const _pours = [
-    'audio/sfx/pour_1.ogg',
-    'audio/sfx/pour_2.ogg',
-    'audio/sfx/pour_3.ogg',
-    'audio/sfx/pour_4.ogg',
+    'audio/sfx/cup_1.ogg',
+    'audio/sfx/cup_2.ogg',
   ];
   static const _settles = [
     'audio/sfx/settle_1.ogg',
@@ -158,7 +160,24 @@ class TableAudio {
     'audio/sfx/tap_2.ogg',
     'audio/sfx/tap_3.ogg',
   ];
-  static const _beds = ['audio/music/parlor.ogg'];
+  static const _deals = [
+    'audio/sfx/deal_1.ogg',
+    'audio/sfx/deal_2.ogg',
+    'audio/sfx/deal_3.ogg',
+  ];
+  static const _flips = ['audio/sfx/flip_1.ogg', 'audio/sfx/flip_2.ogg'];
+  static const _draws = ['audio/sfx/draw_1.ogg', 'audio/sfx/draw_2.ogg'];
+  static const _shelves = [
+    'audio/sfx/shelf_1.ogg',
+    'audio/sfx/shelf_2.ogg',
+    'audio/sfx/shelf_3.ogg',
+  ];
+  static const _beds = [
+    'audio/music/parlor.ogg',
+    'audio/music/sunday.ogg',
+    'audio/music/kitchen.ogg',
+    'audio/music/lowlight.ogg',
+  ];
 
   bool get _inWidgetTest {
     try {
@@ -216,6 +235,10 @@ class TableAudio {
       ..._deads,
       ..._books,
       ..._taps,
+      ..._deals,
+      ..._flips,
+      ..._draws,
+      ..._shelves,
       ..._beds,
     };
     try {
@@ -384,6 +407,10 @@ class TableAudio {
       TableSfx.deadTrade => _deads,
       TableSfx.book => _books,
       TableSfx.tap => _taps,
+      TableSfx.cardDeal => _deals,
+      TableSfx.cardFlip => _flips,
+      TableSfx.pondDraw => _draws,
+      TableSfx.shelfTap => _shelves,
     };
     _line++;
     return bank[(_line + _rng.nextInt(bank.length)) % bank.length];
@@ -417,6 +444,10 @@ class TableAudio {
       TableSfx.deadTrade => 0.36,
       TableSfx.book => 0.52,
       TableSfx.tap => 0.32,
+      TableSfx.cardDeal => 0.4,
+      TableSfx.cardFlip => 0.36,
+      TableSfx.pondDraw => 0.34,
+      TableSfx.shelfTap => 0.22,
     };
     v *= switch (heat) {
       TableHeat.slog => 0.78,
