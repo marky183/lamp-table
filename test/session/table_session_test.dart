@@ -66,7 +66,7 @@ void main() {
     },
   );
 
-  test('dealMeIn does not wipe a locked in-progress match', () async {
+  test('dealMeIn starts fresh instead of resuming a locked match', () async {
     session.match = FarkleMatch.newGame(
       HouseRules.official,
       rng: ScriptedDiceRng([1, 1, 1, 5, 2, 3]),
@@ -75,7 +75,9 @@ void main() {
     expect(session.match!.rulesLocked, isTrue);
     final locked = session.match;
     await session.dealMeIn();
-    expect(identical(session.match, locked), isTrue);
+    expect(identical(session.match, locked), isFalse);
+    expect(session.match!.rulesLocked, isFalse);
+    expect(session.match!.players.every((p) => p.score == 0), isTrue);
   });
 
   test('seating change before the first roll rebuilds the chairs', () async {
@@ -200,7 +202,7 @@ void main() {
     expect(session.match, isNotNull);
     session.askToLeaveTable();
     await session.confirmLeave();
-    expect(session.match, isNotNull);
+    expect(session.match, isNull);
     expect(session.surface, AppSurface.room);
   });
 
@@ -220,7 +222,7 @@ void main() {
     expect(session.match, isNotNull);
     session.askToLeaveTable();
     await session.confirmLeave();
-    expect(session.match, isNotNull);
+    expect(session.match, isNull);
     expect(session.surface, AppSurface.room);
   });
 

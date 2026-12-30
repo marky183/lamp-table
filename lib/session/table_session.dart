@@ -1394,14 +1394,23 @@ class TableSession extends ChangeNotifier {
       await _dealScorecard();
       return;
     }
-    if (match != null && !match!.isOver && match!.rulesLocked) {
+    // Continue and the tray resume a parked game. Start deals a fresh one,
+    // even when an old Farkle is still saved.
+    final shared = friendTable != null || draft.mode == PlayMode.friendAsync;
+    if (!shared && match != null && !match!.isOver && match!.rulesLocked) {
+      _match = null;
+      envelope = null;
+      await store.clearMatch();
+    } else if (shared &&
+        match != null &&
+        !match!.isOver &&
+        match!.rulesLocked) {
       foreground = 'farkle';
       surface = AppSurface.play;
       notifyListeners();
       return;
     }
     foreground = 'farkle';
-    final shared = friendTable != null || draft.mode == PlayMode.friendAsync;
     if (shared && airplaneMode) {
       onlineDegraded = true;
       notifyListeners();
@@ -1715,7 +1724,105 @@ class TableSession extends ChangeNotifier {
 
   Future<void> confirmLeave() async {
     leavingConfirm = false;
-    putTheTrayDown();
+    await abandonCurrentGame();
+  }
+
+  bool newGameConfirm = false;
+
+  bool get _aiHoldsTheTable {
+    if (aiBusy) return true;
+    final pond = fish;
+    if (foreground == 'go-fish' && pond != null && !pond.actorSeat.isHuman) {
+      return true;
+    }
+    final board = run;
+    if (foreground == 'run' && board != null && board.actor.isAi) return true;
+    final m = match;
+    if ((foreground == null || foreground == 'farkle') &&
+        m != null &&
+        m.actor.isAi) {
+      return true;
+    }
+    return false;
+  }
+
+  void askNewGame() {
+    if (_aiHoldsTheTable) return;
+    leavingConfirm = false;
+    newGameConfirm = true;
+    notifyListeners();
+  }
+
+  void keepPlaying() {
+    newGameConfirm = false;
+    notifyListeners();
+  }
+
+  Future<void> restartSameGame() async {
+    newGameConfirm = false;
+    final game = foreground ?? 'farkle';
+    final rules = draft;
+    final pond = fish;
+    final fishNames = pond == null
+        ? const <String>[]
+        : [for (final seat in pond.seats) seat.name];
+    final fishHumans = pond == null
+        ? const <bool>[]
+        : [for (final seat in pond.seats) seat.isHuman];
+    await _clearForegroundGame();
+    draft = rules;
+    if (game == 'go-fish') {
+      await _dealFish(names: fishNames, humans: fishHumans);
+      return;
+    }
+    draft = rules.copyWith(
+      scorecardOnly: game == 'scorecard',
+      runTable: game == 'run',
+    );
+    await dealMeIn();
+  }
+
+  Future<void> backToSetupFromNewGame() async {
+    newGameConfirm = false;
+    final game = foreground ?? 'farkle';
+    await _clearForegroundGame();
+    draft = draft.copyWith(
+      scorecardOnly: game == 'scorecard',
+      runTable: game == 'run',
+    );
+    setupStep = SetupStep.names;
+    surface = AppSurface.setup;
+    notifyListeners();
+  }
+
+  Future<void> abandonCurrentGame() async {
+    await _clearForegroundGame();
+    surface = AppSurface.room;
+    notifyListeners();
+  }
+
+  Future<void> _clearForegroundGame() async {
+    final game = foreground;
+    scorePadOpen = false;
+    talkPadOpen = false;
+    helpOpen = false;
+    coachOpen = false;
+    leavingConfirm = false;
+    newGameConfirm = false;
+    if (game == 'go-fish' || (game == null && fish != null)) {
+      fish = null;
+      await store.clearFish();
+    } else if (game == 'run' || (game == null && run != null)) {
+      run = null;
+      await store.clearRun();
+    } else if (game == 'scorecard' || (game == null && scorecard != null)) {
+      scorecard = null;
+      await store.clearScorecard();
+    } else {
+      _match = null;
+      envelope = null;
+      await store.clearMatch();
+    }
   }
 
   void openScorePad() {

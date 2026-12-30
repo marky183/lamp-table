@@ -61,11 +61,11 @@ void main() {
     await tester.tap(find.byKey(const Key('leave-table')));
     await tester.pump();
     expect(find.byKey(const Key('switch-game')), findsOneWidget);
-    expect(find.text("It's saved, you can resume."), findsOneWidget);
+    expect(find.text('Tray keeps it. Leave clears it.'), findsOneWidget);
     await _shoot(tester, 'switch-leave');
     await tester.tap(find.byKey(const Key('confirm-leave')));
     await tester.pump();
-    expect(session.run, isNotNull);
+    expect(session.run, isNull);
     expect(session.surface, AppSurface.room);
 
     await tester.pumpWidget(

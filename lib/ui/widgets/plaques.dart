@@ -899,6 +899,107 @@ class GoldPill extends StatelessWidget {
   }
 }
 
+/// Confirm a fresh deal. Same seats, back to setup, or keep the live game.
+class NewGameConfirm extends StatelessWidget {
+  const NewGameConfirm({
+    super.key,
+    required this.onRestart,
+    required this.onSetup,
+    required this.onKeep,
+  });
+
+  final VoidCallback onRestart;
+  final VoidCallback onSetup;
+  final VoidCallback onKeep;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {},
+      child: ColoredBox(
+        key: const Key('new-game-confirm'),
+        color: Colors.black.withValues(alpha: 0.55),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: CreamCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('New game', style: NightPalette.serif(size: 26)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'This clears the saved game.',
+                    textAlign: TextAlign.center,
+                    style: NightPalette.inkOnCream(
+                      size: 15,
+                      weight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _NewGameChoice(
+                    key: const Key('restart-same'),
+                    label: 'Restart, same players and rules',
+                    onTap: onRestart,
+                  ),
+                  const SizedBox(height: 8),
+                  _NewGameChoice(
+                    key: const Key('back-to-setup'),
+                    label: 'Back to setup',
+                    onTap: onSetup,
+                  ),
+                  const SizedBox(height: 8),
+                  _NewGameChoice(
+                    key: const Key('keep-playing'),
+                    label: 'Keep playing',
+                    onTap: onKeep,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NewGameChoice extends StatelessWidget {
+  const _NewGameChoice({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xFF2A160C),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFC9A24A)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Center(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: NightPalette.ivoryOnWalnut(size: 14, letterSpacing: 0.2),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Confirm abandoning a live match. Walnut Stay / Leave, not a Material dialog.
 class LeaveTableConfirm extends StatelessWidget {
   const LeaveTableConfirm({
@@ -937,8 +1038,8 @@ class LeaveTableConfirm extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     onPark == null
-                        ? "It's saved, you can resume."
-                        : "It's saved, you can resume.",
+                        ? 'Leave clears this game.'
+                        : 'Tray keeps it. Leave clears it.',
                     textAlign: TextAlign.center,
                     style: NightPalette.inkOnCream(
                       size: 15,

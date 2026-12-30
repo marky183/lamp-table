@@ -40,17 +40,31 @@ class FarklePage extends StatelessWidget {
       topHeavy: !landscape,
       compact: phone,
       crownLeft: landscape
-          ? WayfindPlaque(
-              key: session.scorePadOpen || session.talkPadOpen
-                  ? const Key('back-table')
-                  : const Key('leave-table'),
-              label: session.scorePadOpen || session.talkPadOpen
-                  ? 'BACK'
-                  : 'LEAVE',
-              mark: session.scorePadOpen || session.talkPadOpen
-                  ? RailMark.back
-                  : RailMark.leave,
-              onTap: session.goBack,
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                WayfindPlaque(
+                  key: session.scorePadOpen || session.talkPadOpen
+                      ? const Key('back-table')
+                      : const Key('leave-table'),
+                  label: session.scorePadOpen || session.talkPadOpen
+                      ? 'BACK'
+                      : 'LEAVE',
+                  mark: session.scorePadOpen || session.talkPadOpen
+                      ? RailMark.back
+                      : RailMark.leave,
+                  onTap: session.goBack,
+                ),
+                const SizedBox(width: 8),
+                WayfindPlaque(
+                  key: const Key('new-game'),
+                  label: 'NEW',
+                  mark: RailMark.back,
+                  compact: true,
+                  showMark: false,
+                  onTap: session.askNewGame,
+                ),
+              ],
             )
           : null,
       crownRight: landscape
@@ -73,6 +87,7 @@ class FarklePage extends StatelessWidget {
                     key: const Key('help-plaque'),
                     label: 'HELP',
                     mark: RailMark.help,
+                    compact: true,
                     onTap: session.openHelp,
                   ),
                   const SizedBox(width: 8),
@@ -81,6 +96,7 @@ class FarklePage extends StatelessWidget {
                   key: const Key('score-plaque'),
                   label: 'SCORE',
                   mark: RailMark.score,
+                  compact: true,
                   onTap: session.openScorePad,
                 ),
               ],
@@ -280,17 +296,33 @@ class FarklePage extends StatelessWidget {
                   Positioned(
                     left: landscape ? 16 : 8,
                     top: pad.top + (landscape ? 4 : 6),
-                    child: WayfindPlaque(
-                      key: session.scorePadOpen || session.talkPadOpen
-                          ? const Key('back-table')
-                          : const Key('leave-table'),
-                      label: session.scorePadOpen || session.talkPadOpen
-                          ? 'BACK'
-                          : 'LEAVE',
-                      mark: session.scorePadOpen || session.talkPadOpen
-                          ? RailMark.back
-                          : RailMark.leave,
-                      onTap: session.goBack,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        WayfindPlaque(
+                          key: session.scorePadOpen || session.talkPadOpen
+                              ? const Key('back-table')
+                              : const Key('leave-table'),
+                          label: session.scorePadOpen || session.talkPadOpen
+                              ? 'BACK'
+                              : 'LEAVE',
+                          mark: session.scorePadOpen || session.talkPadOpen
+                              ? RailMark.back
+                              : RailMark.leave,
+                          compact: true,
+                          onTap: session.goBack,
+                        ),
+                        if (!session.scorePadOpen && !session.talkPadOpen) ...[
+                          const SizedBox(width: 6),
+                          WayfindPlaque(
+                            key: const Key('new-game'),
+                            label: 'NEW',
+                            mark: RailMark.back,
+                            compact: true,
+                            onTap: session.askNewGame,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 if (!landscape)
@@ -338,6 +370,14 @@ class FarklePage extends StatelessWidget {
                       onPark: session.putTheTrayDown,
                       onLeave: session.confirmLeave,
                       note: session.nightNote,
+                    ),
+                  ),
+                if (session.newGameConfirm)
+                  Positioned.fill(
+                    child: NewGameConfirm(
+                      onRestart: session.restartSameGame,
+                      onSetup: session.backToSetupFromNewGame,
+                      onKeep: session.keepPlaying,
                     ),
                   ),
                 if (session.helpOpen)

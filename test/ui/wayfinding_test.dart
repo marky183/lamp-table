@@ -79,7 +79,7 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
     expect(find.text('Leave this game?'), findsOneWidget);
-    expect(find.text("It's saved, you can resume."), findsOneWidget);
+    expect(find.text('Tray keeps it. Leave clears it.'), findsOneWidget);
     expect(find.text('STAY'), findsOneWidget);
     expect(find.byKey(const Key('park-table')), findsOneWidget);
     expect(find.text('TRAY'), findsOneWidget);
@@ -97,7 +97,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('confirm-leave')));
     await tester.pump();
-    expect(session.match, isNotNull);
+    expect(session.match, isNull);
     expect(session.surface, AppSurface.room);
   });
 

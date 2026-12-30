@@ -414,12 +414,31 @@ class _FishPageState extends State<FishPage> {
                   ),
                 ),
               ),
+            Positioned(
+              left: landscape ? 16 : 8,
+              top: pad.top + (phone ? 68 : 62),
+              child: WayfindPlaque(
+                key: const Key('new-game'),
+                label: 'NEW',
+                mark: RailMark.back,
+                compact: true,
+                onTap: session.askNewGame,
+              ),
+            ),
             if (session.leavingConfirm)
               Positioned.fill(
                 child: LeaveTableConfirm(
                   onStay: session.cancelLeave,
                   onPark: session.putTheTrayDown,
                   onLeave: session.confirmLeave,
+                ),
+              ),
+            if (session.newGameConfirm)
+              Positioned.fill(
+                child: NewGameConfirm(
+                  onRestart: session.restartSameGame,
+                  onSetup: session.backToSetupFromNewGame,
+                  onKeep: session.keepPlaying,
                 ),
               ),
             if (session.helpOpen)
