@@ -11,9 +11,16 @@ import '../../theme/looks.dart';
 /// Bone is pale ivory so it silhouettes on the darker tan cell.
 const runTeamFill = <Color>[
   Color(0xFFF4E8C4),
-  Color(0xFF8B3A32),
-  Color(0xFFB8954A),
-  Color(0xFF4A5C52),
+  Color(0xFF8C2E24),
+  Color(0xFFC4A04A),
+  Color(0xFF2F6F78),
+];
+
+const runChipAssets = <String>[
+  'assets/props/run_chip_0.webp',
+  'assets/props/run_chip_1.webp',
+  'assets/props/run_chip_2.webp',
+  'assets/props/run_chip_3.webp',
 ];
 
 /// Unfolded Official board: lacquered card-stock on a walnut tray.
@@ -40,41 +47,70 @@ class RunBoardCanvas extends StatelessWidget {
           child: SizedBox(
             width: span,
             height: span,
-            child: CustomPaint(
-              painter: RunBoardPainter(
-                match: match,
-                legal: legal,
-                teamFill: teamFill,
-              ),
-              child: Column(
-                children: [
-                  for (var r = 0; r < 10; r++)
-                    Expanded(
-                      child: Row(
-                        children: [
-                          for (var c = 0; c < 10; c++)
-                            Expanded(
-                              child: GestureDetector(
-                                key: Key('run-square-$r-$c'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => onSquare(BoardCoord(r, c)),
-                                child: legal.contains(BoardCoord(r, c))
-                                    ? SizedBox.expand(
-                                        key: Key('run-legal-$r-$c'),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/props/run_board.webp',
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                ),
+                CustomPaint(
+                  painter: RunBoardPainter(
+                    match: match,
+                    legal: legal,
+                    teamFill: teamFill,
+                  ),
+                  child: Column(
+                    children: [
+                      for (var r = 0; r < 10; r++)
+                        Expanded(
+                          child: Row(
+                            children: [
+                              for (var c = 0; c < 10; c++)
+                                Expanded(
+                                  child: GestureDetector(
+                                    key: Key('run-square-$r-$c'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => onSquare(BoardCoord(r, c)),
+                                    child: _chipOrLegal(r, c),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         );
       },
     );
+  }
+
+  Widget? _chipOrLegal(int r, int c) {
+    final at = BoardCoord(r, c);
+    final team = match.chipAt(at);
+    if (team != null) {
+      return Padding(
+        key: legal.contains(at) ? Key('run-legal-$r-$c') : null,
+        padding: const EdgeInsets.all(2),
+        child: Image.asset(
+          runChipAssets[team.clamp(0, runChipAssets.length - 1)],
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+        ),
+      );
+    }
+    if (legal.contains(at)) {
+      return SizedBox.expand(key: Key('run-legal-$r-$c'));
+    }
+    return null;
   }
 }
 
@@ -95,15 +131,7 @@ class RunBoardPainter extends CustomPainter {
       Offset.zero & size,
       const Radius.circular(8),
     );
-    canvas.drawRRect(
-      tray,
-      Paint()
-        ..shader = Looks.linear(
-          Offset.zero,
-          Offset(size.width, size.height),
-          const [Color(0xFF3A2416), Color(0xFF24140C), Color(0xFF4A2E1C)],
-        ),
-    );
+    canvas.drawRRect(tray, Paint()..color = const Color(0x6624140C));
     canvas.drawRRect(
       tray,
       Paint()
@@ -166,7 +194,6 @@ class RunBoardPainter extends CustomPainter {
     final square = match.board.at(at.row, at.col);
     final lit = legal.contains(at);
     final team = match.chipAt(at);
-    final locked = match.isLocked(at);
     final pad = rect.inflate(-0.45);
 
     if (square.isFree) {
@@ -229,14 +256,7 @@ class RunBoardPainter extends CustomPainter {
       }
     }
 
-    if (team != null) {
-      _paintChip(
-        canvas,
-        pad,
-        teamFill[team.clamp(0, teamFill.length - 1)],
-        locked: locked,
-      );
-    }
+    // Chip sprites are laid over the square by [RunBoardCanvas].
 
     if (lit) {
       final glow = RRect.fromRectAndRadius(
@@ -319,59 +339,6 @@ class RunBoardPainter extends CustomPainter {
     }
   }
 
-  void _paintChip(Canvas canvas, Rect pad, Color fill, {required bool locked}) {
-    final span = math.min(pad.width, pad.height);
-    final light = fill.computeLuminance() > 0.42;
-    final radius = span * (locked ? 0.40 : 0.38);
-    final center = pad.center.translate(0, span * 0.01);
-    final umbra = Paint()
-      ..color = Color(0x99000000)
-          .withValues(alpha: locked || light ? 0.58 : 0.32)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, locked ? 2.8 : 1.8);
-    canvas.drawCircle(center.translate(0, span * 0.07), radius * 0.94, umbra);
-    if (light) {
-      canvas.drawCircle(
-        center,
-        radius * 1.16,
-        Paint()..color = const Color(0xFF1A1008),
-      );
-    }
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = Looks.radial(
-          center.translate(-radius * 0.28, -radius * 0.32),
-          radius * 1.15,
-          [
-            Color.lerp(fill, Colors.white, light ? 0.10 : 0.22)!,
-            fill,
-            Color.lerp(fill, const Color(0xFF1A0C06), light ? 0.36 : 0.28)!,
-          ],
-        ),
-    );
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = locked
-            ? span * 0.10
-            : (light ? span * 0.10 : span * 0.05)
-        ..color = locked ? NightPalette.brass : const Color(0xFF120A06),
-    );
-    if (locked) {
-      canvas.drawCircle(
-        center,
-        radius * 0.72,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8
-          ..color = const Color(0xAA2A1C10),
-      );
-    }
-  }
-
   @override
   bool shouldRepaint(covariant RunBoardPainter old) => true;
 }
@@ -406,8 +373,22 @@ class RunPlayingCard extends StatelessWidget {
           transform: Matrix4.translationValues(0, selected ? -5 : 0, 0),
           width: width,
           height: height,
-          child: CustomPaint(
-            painter: RunCardPainter(card: card, selected: selected),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                'assets/props/card_face.webp',
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.medium,
+              ),
+              CustomPaint(
+                painter: RunCardPainter(
+                  card: card,
+                  selected: selected,
+                  stock: false,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -416,10 +397,15 @@ class RunPlayingCard extends StatelessWidget {
 }
 
 class RunCardPainter extends CustomPainter {
-  RunCardPainter({required this.card, this.selected = false});
+  RunCardPainter({
+    required this.card,
+    this.selected = false,
+    this.stock = true,
+  });
 
   final RunCard card;
   final bool selected;
+  final bool stock;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -427,21 +413,23 @@ class RunCardPainter extends CustomPainter {
       Offset.zero & size,
       const Radius.circular(5),
     );
-    canvas.drawRRect(
-      r.shift(const Offset(0.6, 1.4)),
-      Paint()
-        ..color = const Color(0x66120A06)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
-    );
-    canvas.drawRRect(
-      r,
-      Paint()
-        ..shader = Looks.linear(Offset.zero, Offset(0, size.height), const [
-          Color(0xFFFBF3DC),
-          Color(0xFFF0E2C0),
-          Color(0xFFE4D2A8),
-        ]),
-    );
+    if (stock) {
+      canvas.drawRRect(
+        r.shift(const Offset(0.6, 1.4)),
+        Paint()
+          ..color = const Color(0x66120A06)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+      );
+      canvas.drawRRect(
+        r,
+        Paint()
+          ..shader = Looks.linear(Offset.zero, Offset(0, size.height), const [
+            Color(0xFFFBF3DC),
+            Color(0xFFF0E2C0),
+            Color(0xFFE4D2A8),
+          ]),
+      );
+    }
     canvas.drawRRect(
       r,
       Paint()
@@ -537,7 +525,7 @@ class RunCardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant RunCardPainter old) =>
-      old.card != card || old.selected != selected;
+      old.card != card || old.selected != selected || old.stock != stock;
 }
 
 /// Walnut discard well. Shows the last played face.

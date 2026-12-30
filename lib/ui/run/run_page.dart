@@ -374,40 +374,34 @@ class _RunStands extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teams = {for (final p in match.players) p.teamId}.toList()..sort();
-    return Wrap(
-      key: const Key('run-stands'),
-      spacing: 8,
-      runSpacing: 4,
-      alignment: WrapAlignment.center,
-      children: [
-        for (final team in teams)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: runTeamFill[team.clamp(0, runTeamFill.length - 1)],
-                  border: Border.all(color: const Color(0xFF2A1C10)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x66000000),
-                      blurRadius: 2,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
-                ),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        key: const Key('run-stands'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final team in teams)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    runChipAssets[team.clamp(0, runChipAssets.length - 1)],
+                    width: 16,
+                    height: 16,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${match.rules.teamLabel(team)} ${match.runsForTeam(team)}/${match.rules.runsToWin}',
+                    style: NightPalette.ivoryOnWalnut(size: 11),
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              Text(
-                '${match.rules.teamLabel(team)} ${match.runsForTeam(team)}/${match.rules.runsToWin}',
-                style: NightPalette.ivoryOnWalnut(size: 11),
-              ),
-            ],
-          ),
-      ],
+            ),
+        ],
+      ),
     );
   }
 }

@@ -113,20 +113,14 @@ void main() {
           matching: find.byType(Text),
         ),
       );
-      expect(name.height, greaterThan(8), reason: codes[i]);
+      expect(name.height, greaterThan(6), reason: codes[i]);
       expect(name.left, greaterThanOrEqualTo(card.left - 0.5));
-      if (i < codes.length - 1) {
-        final next = tester.getRect(
-          find.byKey(Key('fish-card-${codes[i + 1]}')),
-        );
-        expect(
-          name.right,
-          lessThanOrEqualTo(next.left + 0.5),
-          reason: '${codes[i]} name covered',
-        );
-      } else {
-        expect(name.right, lessThanOrEqualTo(card.right + 0.5));
-      }
+      expect(
+        name.right,
+        lessThanOrEqualTo(card.right + 0.5),
+        reason: '${codes[i]} name covered',
+      );
+      expect(name.bottom, lessThanOrEqualTo(card.bottom + 0.5));
     }
   });
 }

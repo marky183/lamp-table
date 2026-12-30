@@ -769,10 +769,43 @@ class _HandRack extends StatelessWidget {
         const gap = 6.0;
         var step = cardW + gap;
         final needed = n * cardW + (n - 1) * gap;
+        if (n >= 7 && needed > maxW) {
+          const rowCardW = 52.0;
+          const rowCardH = 74.0;
+          final top = (n / 2).ceil();
+          Widget row(int start, int end) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = start; i < end; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: AnimalCard(
+                      key: Key('fish-card-${sorted[i].code}'),
+                      rank: sorted[i].rank,
+                      width: rowCardW,
+                      height: rowCardH,
+                      selected: heldRank == sorted[i].rank,
+                      onTap: acting ? () => onHold(sorted[i].rank) : null,
+                    ),
+                  ),
+              ],
+            );
+          }
+
+          return Align(
+            alignment: Alignment.bottomCenter,
+            child: Column(
+              key: const Key('fish-hand'),
+              mainAxisSize: MainAxisSize.min,
+              children: [row(0, top), row(top, n)],
+            ),
+          );
+        }
         if (n > 1 && needed > maxW) {
           step = (maxW - cardW) / (n - 1);
-          if (step < cardW * 0.46) {
-            cardW = ((maxW) / (1 + (n - 1) * 0.46)).clamp(42.0, 68.0);
+          if (step < cardW * 0.72) {
+            cardW = (step + 14).clamp(40.0, 68.0);
             cardH = cardW * 92 / 68;
             step = n > 1 ? (maxW - cardW) / (n - 1) : 0;
           }
