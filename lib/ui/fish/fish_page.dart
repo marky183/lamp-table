@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -186,52 +187,20 @@ class _FishPageState extends State<FishPage> {
         key: const Key('leave-table'),
         label: 'LEAVE',
         mark: RailMark.leave,
+        compact: true,
+        showMark: false,
         onTap: session.goBack,
       ),
       crownRight: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!match.unlocked && !match.over) ...[
-                      for (final n in const [2, 3, 4]) ...[
-                        GoldPill(
-                          key: Key('fish-seats-$n'),
-                          label: '$n',
-                          selected: match.seatCount == n,
-                          onTap: () => session.setFishSeats(n),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      GoldPill(
-                        key: const Key('fish-lamp'),
-                        label: match.seats.any((s) => !s.isHuman)
-                            ? 'Lamp sits'
-                            : 'Seat Lamp',
-                        selected: match.seats.any((s) => !s.isHuman),
-                        onTap: () => session.seatFishLamp(
-                          !match.seats.any((s) => !s.isHuman),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    TableChrome(session: session),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
+          TableChrome(session: session),
           WayfindPlaque(
             key: const Key('help-plaque'),
             label: 'HELP',
             mark: RailMark.help,
+            compact: true,
+            showMark: false,
             onTap: session.openHelp,
           ),
         ],
@@ -251,6 +220,10 @@ class _FishPageState extends State<FishPage> {
               style: NightPalette.ivoryOnWalnut(size: 14, letterSpacing: 0.2),
             ),
           ),
+          if (!match.unlocked && !match.over) ...[
+            const SizedBox(height: 6),
+            _SeatSetup(session: session, match: match),
+          ],
           const SizedBox(height: 6),
           _ChairRow(
             match: match,
@@ -717,6 +690,47 @@ class _BeatCard extends StatelessWidget {
   }
 }
 
+class _SeatSetup extends StatelessWidget {
+  const _SeatSetup({required this.session, required this.match});
+
+  final TableSession session;
+  final FishMatch match;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      key: const Key('fish-seat-setup'),
+      spacing: 6,
+      runSpacing: 6,
+      alignment: WrapAlignment.center,
+      children: [
+        for (final n in const [2, 3, 4])
+          SizedBox(
+            height: 44,
+            child: GoldPill(
+              key: Key('fish-seats-$n'),
+              label: '$n',
+              selected: match.seatCount == n,
+              onTap: () => session.setFishSeats(n),
+            ),
+          ),
+        SizedBox(
+          height: 44,
+          child: GoldPill(
+            key: const Key('fish-lamp'),
+            label: match.seats.any((s) => !s.isHuman)
+                ? 'Lamp sits'
+                : 'Seat Lamp',
+            selected: match.seats.any((s) => !s.isHuman),
+            onTap: () =>
+                session.seatFishLamp(!match.seats.any((s) => !s.isHuman)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _HandRack extends StatelessWidget {
   const _HandRack({
     required this.cards,
@@ -764,6 +778,7 @@ class _HandRack extends StatelessWidget {
           }
         }
         final width = n == 1 ? cardW : step * (n - 1) + cardW;
+        final band = n == 1 ? cardW : math.min(cardW, math.max(18.0, step - 8));
         return Align(
           alignment: Alignment.bottomCenter,
           child: SizedBox(
@@ -782,6 +797,7 @@ class _HandRack extends StatelessWidget {
                       rank: sorted[i].rank,
                       width: cardW,
                       height: cardH,
+                      nameBand: i == n - 1 ? cardW : band,
                       selected: heldRank == sorted[i].rank,
                       onTap: acting ? () => onHold(sorted[i].rank) : null,
                     ),

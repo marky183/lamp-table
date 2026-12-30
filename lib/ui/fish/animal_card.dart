@@ -14,6 +14,7 @@ class AnimalCard extends StatelessWidget {
     this.height = 108,
     this.selected = false,
     this.faceDown = false,
+    this.nameBand,
     this.onTap,
   });
 
@@ -22,6 +23,9 @@ class AnimalCard extends StatelessWidget {
   final double height;
   final bool selected;
   final bool faceDown;
+
+  /// Width of the uncovered strip. Names stay inside it when cards overlap.
+  final double? nameBand;
   final VoidCallback? onTap;
 
   @override
@@ -82,13 +86,22 @@ class AnimalCard extends StatelessWidget {
                       ),
                     ),
                     if (width >= 24)
-                      Text(
-                        animal.one,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: NightPalette.inkOnCream(
-                          size: width < 60 ? 9 : 13,
-                          weight: FontWeight.w700,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: (nameBand ?? width).clamp(18, width),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              animal.one,
+                              maxLines: 1,
+                              style: NightPalette.inkOnCream(
+                                size: width < 60 ? 11 : 13,
+                                weight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                   ],
