@@ -74,8 +74,8 @@ class TableStage extends StatelessWidget {
         ),
         if (crown)
           Positioned(
-            left: compact ? 4 : 10,
-            right: compact ? 4 : 10,
+            left: compact ? 1 : 10,
+            right: compact ? 1 : 10,
             top: compact ? 8 : 10,
             child: Row(
               children: [

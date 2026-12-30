@@ -323,6 +323,7 @@ class FarklePage extends StatelessWidget {
                             label: 'NEW',
                             mark: RailMark.back,
                             compact: true,
+                            showMark: false,
                             onTap: session.askNewGame,
                           ),
                         ],

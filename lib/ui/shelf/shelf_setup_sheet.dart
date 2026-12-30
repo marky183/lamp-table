@@ -42,13 +42,23 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
     final game = widget.game;
     final saved = widget.session.rulesForShelf(game.id);
     _seats = saved.seatCount.clamp(game.minSeats, game.maxSeats);
-    _lamps = {for (var i = 1; i < _seats; i++) i};
+    final remembered = widget.session.gameRules[game.id];
+    _lamps = remembered == null
+        ? {for (var i = 1; i < _seats; i++) i}
+        : {
+            for (final seat in remembered.resolvedAiSeats)
+              if (seat > 0 && seat < _seats) seat,
+          };
     final you = widget.session.profile.isComplete
         ? widget.session.profile.name
         : 'You';
     _names = [
       for (var i = 0; i < 8; i++)
-        TextEditingController(text: i == 0 ? you : ''),
+        TextEditingController(
+          text: remembered != null && i < remembered.seatNames.length
+              ? remembered.seatNames[i]
+              : (i == 0 ? you : ''),
+        ),
     ];
   }
 
@@ -86,6 +96,33 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
       mood: session.draft.aiTemper,
       lampSeats: _lamps,
       seatNames: [for (var i = 0; i < _seats; i++) _names[i].text],
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _sameAgain() async {
+    final session = widget.session;
+    final saved = session.gameRules[widget.game.id];
+    if (saved == null) {
+      await _start();
+      return;
+    }
+    final seats = saved.seatCount.clamp(
+      widget.game.minSeats,
+      widget.game.maxSeats,
+    );
+    await session.startShelfTable(
+      gameId: widget.game.id,
+      seats: seats,
+      mood: saved.aiTemper,
+      lampSeats: {
+        for (final seat in saved.resolvedAiSeats)
+          if (seat > 0 && seat < seats) seat,
+      },
+      seatNames: [
+        for (var i = 0; i < seats; i++)
+          i < saved.seatNames.length ? saved.seatNames[i] : '',
+      ],
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -428,7 +465,7 @@ class _ShelfSetupSheetState extends State<ShelfSetupSheet> {
                             height: 44,
                             child: OutlinedButton(
                               key: const Key('shelf-same-again'),
-                              onPressed: _start,
+                              onPressed: _sameAgain,
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFF1B4332),
                                 side: const BorderSide(

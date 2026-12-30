@@ -1052,8 +1052,16 @@ class TableSession extends ChangeNotifier {
       satDown = true;
       await store.saveSatDown(true);
     }
+    final saved = gameRules[gameId];
+    if (saved != null) {
+      draft = saved.copyWith(
+        aiTemper: mood,
+        runTable: gameId == 'run',
+        scorecardOnly: gameId == 'scorecard',
+      );
+    }
     if (gameId == 'go-fish') {
-      await _startShelfFish(seats, lampSeats, seatNames: seatNames);
+      await _startShelfFish(seats, lampSeats, seatNames: seatNames, mood: mood);
       return;
     }
     final n = seats.clamp(HouseRules.minPassSeats, HouseRules.maxPassSeats);
@@ -1094,6 +1102,7 @@ class TableSession extends ChangeNotifier {
       }
     }
     draft = rules;
+    _rememberGameRules(rules);
     _persistDraft();
     await store.saveAiTemper(mood);
     await dealMeIn();
@@ -1103,6 +1112,7 @@ class TableSession extends ChangeNotifier {
     int seats,
     Set<int> lampSeats, {
     List<String>? seatNames,
+    AiTemper? mood,
   }) async {
     final n = seats.clamp(fishMinSeats, fishMaxSeats);
     final lamps = lampSeats.where((i) => i > 0 && i < n).toList()..sort();
@@ -1129,6 +1139,15 @@ class TableSession extends ChangeNotifier {
       }
     }
     await _dealFish(names: names, humans: humans);
+    final sitting = HouseRules.official.copyWith(
+      mode: PlayMode.passAndPlay,
+      humanCount: n,
+      aiSeats: lamps,
+      aiTemper: mood ?? draft.aiTemper,
+      seatNames: names,
+    );
+    gameRules['go-fish'] = sitting;
+    await store.saveGameRules('go-fish', sitting);
   }
 
   void showFriendsComing() {

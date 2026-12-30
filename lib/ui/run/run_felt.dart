@@ -350,20 +350,13 @@ class RunBoardPainter extends CustomPainter {
       ),
     );
     if (!(tight && ten)) {
-      final pip = TextPainter(
-        text: TextSpan(
-          text: card.suitGlyph,
-          style: TextStyle(
-            fontFamily: 'Playfair',
-            fontSize: size * (tight ? 0.20 : 0.18),
-            fontWeight: FontWeight.w700,
-            color: ink,
-            height: 1,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      pip.paint(canvas, Offset(pad.left + size * 0.05, pad.top + size * 0.04));
+      final pip = size * (tight ? 0.20 : 0.18);
+      paintRunSuit(
+        canvas,
+        card.suit,
+        Rect.fromLTWH(pad.left + size * 0.05, pad.top + size * 0.04, pip, pip),
+        ink,
+      );
     }
   }
 
@@ -468,22 +461,30 @@ class RunCardPainter extends CustomPainter {
 
     final ink = card.isRed ? const Color(0xFF8B1E1E) : const Color(0xFF1A140C);
     _glyph(canvas, card.rankLabel, Offset(4, 2), size.width * 0.34, ink);
-    _glyph(
+    paintRunSuit(
       canvas,
-      card.suitGlyph,
-      Offset(4, size.height * 0.28),
-      size.width * 0.26,
+      card.suit,
+      Rect.fromLTWH(
+        4,
+        size.height * 0.28,
+        size.width * 0.26,
+        size.width * 0.26,
+      ),
       ink,
     );
 
     if (card.isJack) {
       _paintJack(canvas, size, ink);
     } else {
-      _glyph(
+      paintRunSuit(
         canvas,
-        card.suitGlyph,
-        Offset(size.width * 0.32, size.height * 0.42),
-        size.width * 0.42,
+        card.suit,
+        Rect.fromLTWH(
+          size.width * 0.32,
+          size.height * 0.42,
+          size.width * 0.42,
+          size.width * 0.42,
+        ),
         ink.withValues(alpha: 0.92),
       );
     }
@@ -630,4 +631,82 @@ class _CaddyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CaddyPainter old) => old.empty != empty;
+}
+
+/// Suit marks drawn as paths so a missing font glyph cannot show as tofu.
+void paintRunSuit(Canvas canvas, RunSuit suit, Rect box, Color color) {
+  final paint = Paint()
+    ..color = color
+    ..style = PaintingStyle.fill
+    ..isAntiAlias = true;
+  final w = box.width;
+  final h = box.height;
+  final cx = box.center.dx;
+  final cy = box.center.dy;
+  switch (suit) {
+    case RunSuit.diamonds:
+      final path = Path()
+        ..moveTo(cx, box.top)
+        ..lineTo(box.right, cy)
+        ..lineTo(cx, box.bottom)
+        ..lineTo(box.left, cy)
+        ..close();
+      canvas.drawPath(path, paint);
+    case RunSuit.hearts:
+      final path = Path()
+        ..moveTo(cx, box.bottom)
+        ..cubicTo(
+          box.left - w * 0.05,
+          cy + h * 0.05,
+          box.left,
+          box.top,
+          cx,
+          box.top + h * 0.28,
+        )
+        ..cubicTo(
+          box.right,
+          box.top,
+          box.right + w * 0.05,
+          cy + h * 0.05,
+          cx,
+          box.bottom,
+        )
+        ..close();
+      canvas.drawPath(path, paint);
+    case RunSuit.spades:
+      final path = Path()
+        ..moveTo(cx, box.top)
+        ..cubicTo(
+          box.right,
+          cy,
+          box.right,
+          box.bottom - h * 0.28,
+          cx,
+          cy + h * 0.08,
+        )
+        ..cubicTo(box.left, box.bottom - h * 0.28, box.left, cy, cx, box.top)
+        ..close();
+      canvas.drawPath(path, paint);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(cx, box.bottom - h * 0.12),
+          width: w * 0.18,
+          height: h * 0.28,
+        ),
+        paint,
+      );
+    case RunSuit.clubs:
+      final r = w * 0.22;
+      canvas.drawCircle(Offset(cx, box.top + r), r, paint);
+      canvas.drawCircle(Offset(cx - r * 0.85, cy + r * 0.15), r, paint);
+      canvas.drawCircle(Offset(cx + r * 0.85, cy + r * 0.15), r, paint);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(cx, box.bottom - h * 0.12),
+          width: w * 0.16,
+          height: h * 0.28,
+        ),
+        paint,
+      );
+  }
 }

@@ -427,8 +427,8 @@ class _ScorecardPageState extends State<ScorecardPage> {
               ),
             ),
             Positioned(
-              left: 8,
-              right: 8,
+              left: 2,
+              right: 2,
               top: pad.top + 6,
               child: Row(
                 key: const Key('scorecard-rail'),
@@ -441,7 +441,15 @@ class _ScorecardPageState extends State<ScorecardPage> {
                     showMark: false,
                     onTap: session.goBack,
                   ),
-                  const SizedBox(width: 8),
+                  WayfindPlaque(
+                    key: const Key('new-game'),
+                    label: 'NEW',
+                    mark: RailMark.back,
+                    compact: true,
+                    showMark: false,
+                    onTap: session.askNewGame,
+                  ),
+                  const SizedBox(width: 2),
                   TableChrome(session: session),
                   const Spacer(),
                   WayfindPlaque(
@@ -452,7 +460,7 @@ class _ScorecardPageState extends State<ScorecardPage> {
                     showMark: false,
                     onTap: session.openHelp,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 2),
                   WayfindPlaque(
                     key: const Key('hall-play'),
                     label: 'HALL',
@@ -461,7 +469,7 @@ class _ScorecardPageState extends State<ScorecardPage> {
                     showMark: false,
                     onTap: session.openHall,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 2),
                   WayfindPlaque(
                     key: const Key('needle-plaque'),
                     label: 'NEEDLE',
@@ -471,17 +479,6 @@ class _ScorecardPageState extends State<ScorecardPage> {
                     onTap: session.toggleNeedle,
                   ),
                 ],
-              ),
-            ),
-            Positioned(
-              left: 8,
-              top: pad.top + 58,
-              child: WayfindPlaque(
-                key: const Key('new-game'),
-                label: 'NEW',
-                mark: RailMark.back,
-                compact: true,
-                onTap: session.askNewGame,
               ),
             ),
             if (session.leavingConfirm)

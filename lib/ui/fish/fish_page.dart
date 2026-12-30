@@ -185,13 +185,26 @@ class _FishPageState extends State<FishPage> {
       topHeavy: !landscape,
       compact: phone,
       bottomInset: phone ? 52 : 46,
-      crownLeft: WayfindPlaque(
-        key: const Key('leave-table'),
-        label: 'LEAVE',
-        mark: RailMark.leave,
-        compact: true,
-        showMark: false,
-        onTap: session.goBack,
+      crownLeft: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          WayfindPlaque(
+            key: const Key('leave-table'),
+            label: 'LEAVE',
+            mark: RailMark.leave,
+            compact: true,
+            showMark: false,
+            onTap: session.goBack,
+          ),
+          WayfindPlaque(
+            key: const Key('new-game'),
+            label: 'NEW',
+            mark: RailMark.back,
+            compact: true,
+            showMark: false,
+            onTap: session.askNewGame,
+          ),
+        ],
       ),
       crownRight: Row(
         mainAxisAlignment: MainAxisAlignment.end,
@@ -354,9 +367,9 @@ class _FishPageState extends State<FishPage> {
               bottom: false,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  landscape ? 16 : 8,
+                  landscape ? 16 : 0,
                   phone ? 4 : 8,
-                  landscape ? 16 : 8,
+                  landscape ? 16 : 0,
                   (pad.bottom < 12 ? 12.0 : pad.bottom) + 8,
                 ),
                 child: table,
@@ -391,17 +404,6 @@ class _FishPageState extends State<FishPage> {
                   ),
                 ),
               ),
-            Positioned(
-              left: landscape ? 16 : 8,
-              top: pad.top + (phone ? 68 : 62),
-              child: WayfindPlaque(
-                key: const Key('new-game'),
-                label: 'NEW',
-                mark: RailMark.back,
-                compact: true,
-                onTap: session.askNewGame,
-              ),
-            ),
             if (session.leavingConfirm)
               Positioned.fill(
                 child: LeaveTableConfirm(

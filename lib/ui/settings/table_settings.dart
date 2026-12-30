@@ -23,7 +23,7 @@ class TableChrome extends StatelessWidget {
             painter: _SpeakerPainter(on: session.soundOn),
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 2),
         _MarkButton(
           key: const Key('table-settings'),
           label: 'Settings',

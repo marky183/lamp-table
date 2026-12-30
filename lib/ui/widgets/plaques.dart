@@ -422,11 +422,11 @@ class WayfindPlaque extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: 48,
-            minWidth: compact ? 48 : 64,
+            minWidth: compact ? 44 : 64,
           ),
           child: Padding(
             padding: compact
-                ? const EdgeInsets.fromLTRB(6, 8, 6, 8)
+                ? const EdgeInsets.fromLTRB(3, 8, 3, 8)
                 : const EdgeInsets.fromLTRB(10, 8, 12, 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,

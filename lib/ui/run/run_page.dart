@@ -47,11 +47,26 @@ class _RunPageState extends State<RunPage> {
       round: !landscape,
       topHeavy: !landscape,
       compact: phone,
-      crownLeft: WayfindPlaque(
-        key: const Key('leave-table'),
-        label: 'LEAVE',
-        mark: RailMark.leave,
-        onTap: session.goBack,
+      crownLeft: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          WayfindPlaque(
+            key: const Key('leave-table'),
+            label: 'LEAVE',
+            mark: RailMark.leave,
+            compact: true,
+            showMark: false,
+            onTap: session.goBack,
+          ),
+          WayfindPlaque(
+            key: const Key('new-game'),
+            label: 'NEW',
+            mark: RailMark.back,
+            compact: true,
+            showMark: false,
+            onTap: session.askNewGame,
+          ),
+        ],
       ),
       crownRight: Align(
         alignment: Alignment.centerRight,
@@ -68,13 +83,17 @@ class _RunPageState extends State<RunPage> {
                 key: const Key('help-plaque'),
                 label: 'HELP',
                 mark: RailMark.help,
+                compact: true,
+                showMark: false,
                 onTap: session.openHelp,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               WayfindPlaque(
                 key: const Key('run-house'),
                 label: 'HOUSE',
                 mark: RailMark.score,
+                compact: true,
+                showMark: false,
                 onTap: session.openRules,
               ),
             ],
@@ -202,17 +221,6 @@ class _RunPageState extends State<RunPage> {
                   ),
                 ),
               ),
-            Positioned(
-              left: landscape ? 16 : 8,
-              top: pad.top + (phone ? 68 : 62),
-              child: WayfindPlaque(
-                key: const Key('new-game'),
-                label: 'NEW',
-                mark: RailMark.back,
-                compact: true,
-                onTap: session.askNewGame,
-              ),
-            ),
             if (session.leavingConfirm)
               Positioned.fill(
                 child: LeaveTableConfirm(

@@ -45,7 +45,7 @@ void main() {
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     final boundary = tester.renderObject<RenderRepaintBoundary>(
       find.byKey(const Key('shot')),
     );
@@ -108,8 +108,14 @@ void main() {
     await tester.pumpWidget(frame(fish, () => FishPage(session: fish)));
     await tester.runAsync(() async {
       final context = tester.element(find.byType(MaterialApp));
-      await precacheImage(const AssetImage('assets/props/card_face.webp'), context);
-      await precacheImage(const AssetImage('assets/props/card_back.webp'), context);
+      await precacheImage(
+        const AssetImage('assets/props/card_face.webp'),
+        context,
+      );
+      await precacheImage(
+        const AssetImage('assets/props/card_back.webp'),
+        context,
+      );
       for (final name in const [
         'fish',
         'fox',
@@ -125,7 +131,10 @@ void main() {
         'elephant',
         'pig',
       ]) {
-        await precacheImage(AssetImage('assets/props/animal_$name.webp'), context);
+        await precacheImage(
+          AssetImage('assets/props/animal_$name.webp'),
+          context,
+        );
       }
     });
     await tester.pump();

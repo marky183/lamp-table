@@ -802,7 +802,10 @@ class _FeltCard extends StatelessWidget {
                     _BrassPill(
                       key: Key('shelf-play-${entry.id}'),
                       label: 'Play',
-                      onTap: onPlay,
+                      onTap: () {
+                        TableAudio.instance.cue(TableSfx.shelfTap);
+                        onPlay();
+                      },
                     ),
                   ],
                 ),
@@ -893,7 +896,10 @@ class _ScorecardCard extends StatelessWidget {
           _BrassPill(
             key: const Key('shelf-open-scorecard'),
             label: 'Open',
-            onTap: onOpen,
+            onTap: () {
+              TableAudio.instance.cue(TableSfx.shelfTap);
+              onOpen();
+            },
           ),
         ],
       ),
