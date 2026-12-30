@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/run_card.dart';
 import '../../engine/run_match.dart';
+import '../../audio/table_audio.dart';
 import '../../theme/looks.dart';
 
 /// Bone / brick / brass / muted pine — sit in the square, not on the rail.
@@ -100,10 +101,8 @@ class RunBoardCanvas extends StatelessWidget {
       return Padding(
         key: legal.contains(at) ? Key('run-legal-$r-$c') : null,
         padding: const EdgeInsets.all(2),
-        child: Image.asset(
-          runChipAssets[team.clamp(0, runChipAssets.length - 1)],
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.medium,
+        child: _ChipDrop(
+          asset: runChipAssets[team.clamp(0, runChipAssets.length - 1)],
         ),
       );
     }
@@ -111,6 +110,35 @@ class RunBoardCanvas extends StatelessWidget {
       return SizedBox.expand(key: Key('run-legal-$r-$c'));
     }
     return null;
+  }
+}
+
+class _ChipDrop extends StatelessWidget {
+  const _ChipDrop({required this.asset});
+
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context) || TableMotion.reduce;
+    final chip = Image.asset(
+      asset,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+    );
+    if (still) return chip;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.72, end: 1),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) {
+        return Transform.translate(
+          offset: Offset(0, (1 - scale) * -10),
+          child: Transform.scale(scale: scale, child: child),
+        );
+      },
+      child: chip,
+    );
   }
 }
 

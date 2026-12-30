@@ -323,19 +323,21 @@ class _FishPageState extends State<FishPage> {
                 ),
               ),
             ),
-          _HandRack(
-            cards: match.seats[you].hand,
-            heldRank: _heldRank,
-            acting: acting,
-            onHold: (rank) {
-              if (!acting) return;
-              setState(() {
-                _heldRank = _heldRank == rank ? null : rank;
-                if (match.seatCount == 2) {
-                  _target = you == 0 ? 1 : 0;
-                }
-              });
-            },
+          _DealArc(
+            child: _HandRack(
+              cards: match.seats[you].hand,
+              heldRank: _heldRank,
+              acting: acting,
+              onHold: (rank) {
+                if (!acting) return;
+                setState(() {
+                  _heldRank = _heldRank == rank ? null : rank;
+                  if (match.seatCount == 2) {
+                    _target = you == 0 ? 1 : 0;
+                  }
+                });
+              },
+            ),
           ),
         ],
       ),
@@ -936,6 +938,30 @@ class _FishOver extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DealArc extends StatelessWidget {
+  const _DealArc({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context) || TableMotion.reduce;
+    if (still) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) {
+        return Transform.translate(
+          offset: Offset(0, (1 - t) * 8),
+          child: Opacity(opacity: t, child: child),
+        );
+      },
+      child: child,
     );
   }
 }

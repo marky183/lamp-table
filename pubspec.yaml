@@ -1,7 +1,7 @@
 name: lamp_table
 description: Lamp Table — a living-room shell for family table games. This slice is Farkle.
 publish_to: "none"
-version: 1.2.4+8
+version: 1.3.0+9
 
 environment:
   sdk: ^3.13.2

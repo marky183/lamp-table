@@ -736,6 +736,23 @@ class _HatchPainter extends CustomPainter {
 }
 
 Widget shelfArtFor(ShelfEntry entry, {bool compact = true}) {
+  final art = _shelfArt(entry, compact: compact);
+  final box = switch (entry.id) {
+    'farkle' || 'five-dice' => 'assets/props/box_farkle.webp',
+    'go-fish' => 'assets/props/box_fish.webp',
+    'run' => 'assets/props/box_run.webp',
+    'scorecard' => 'assets/props/box_score.webp',
+    _ => null,
+  };
+  if (box == null) return art;
+  return Image.asset(
+    box,
+    height: compact ? 72 : 96,
+    filterQuality: FilterQuality.medium,
+  );
+}
+
+Widget _shelfArt(ShelfEntry entry, {bool compact = true}) {
   switch (entry.id) {
     case 'farkle':
     case 'five-dice':

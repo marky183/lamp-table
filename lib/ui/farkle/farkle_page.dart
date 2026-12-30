@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/match.dart';
 import '../../engine/score_copy.dart';
+import '../../audio/table_audio.dart';
 import '../../session/table_session.dart';
 import '../../theme/looks.dart';
 import '../coach/sit_down_coach.dart';
@@ -162,12 +163,15 @@ class FarklePage extends StatelessWidget {
               ),
             ),
           ),
-          KeptDiceRow(
-            match: match,
-            canReturn: canAct && match.phase == TurnPhase.selecting,
-            onReturn: session.toggleDie,
-            compact: phone,
-            dense: match.players.length >= 5,
+          _BankSlide(
+            banked: match.phase == TurnPhase.handingOff,
+            child: KeptDiceRow(
+              match: match,
+              canReturn: canAct && match.phase == TurnPhase.selecting,
+              onReturn: session.toggleDie,
+              compact: phone,
+              dense: match.players.length >= 5,
+            ),
           ),
         ],
       ),
@@ -1056,6 +1060,25 @@ class _GameOver extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BankSlide extends StatelessWidget {
+  const _BankSlide({required this.banked, required this.child});
+
+  final bool banked;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context) || TableMotion.reduce;
+    if (still) return child;
+    return AnimatedSlide(
+      offset: banked ? const Offset(0, 0.18) : Offset.zero,
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeInOut,
+      child: child,
     );
   }
 }

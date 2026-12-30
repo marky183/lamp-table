@@ -127,12 +127,17 @@ class WalnutRailPainter extends CustomPainter {
         ..strokeWidth = 1.1
         ..color = const Color(0xFF1A1008),
     );
+    final brass = Looks.brass;
     canvas.drawRRect(
       r.deflate(1.1),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = const Color(0x88C4A46A),
+      brass == null
+          ? (Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.8
+              ..color = const Color(0x88C4A46A))
+          : (Looks.imageTile(brass, scale: 0.35)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4),
     );
   }
 
