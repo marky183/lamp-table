@@ -1,6 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- connectivity_plus (airplane / friend-async reachability). Offline play still works. -->
-    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- connectivity_plus reads local radio state only. No network calls. -->
     <!-- Shake-to-roll is optional; ROLL on the rail always works. -->
     <uses-feature
         android:name="android.hardware.sensor.accelerometer"
